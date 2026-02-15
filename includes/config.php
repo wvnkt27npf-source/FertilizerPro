@@ -1,4 +1,8 @@
 <?php
+ini_set('session.cookie_samesite', 'None');
+ini_set('session.cookie_secure', '1');
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_path', '/');
 session_start();
 
 define('BASE_PATH', dirname(__DIR__) . '/');
