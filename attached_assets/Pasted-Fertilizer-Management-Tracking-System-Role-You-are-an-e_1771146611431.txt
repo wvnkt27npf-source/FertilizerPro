@@ -1,0 +1,62 @@
+Fertilizer Management & Tracking System
+Role: You are an expert Full-Stack Web Developer and Systems Architect.
+
+Objective: Design a web-based management system for a fertilizer company that uses CSV files as a database. The system must work on mobile and desktop browsers (No native app).
+
+1. User Roles & Access Control
+Admin/MD Login: * Full Dashboard access.
+
+Live tracking map of all employees.
+
+Order approval and dealer inquiry management.
+
+Employee Login:
+
+Location tracking toggle (Start/Stop Duty).
+
+Order placement form (Select Dealer -> Select Fertilizer -> Submit).
+
+Dispatcher Login:
+
+Order fulfillment form (Assign Driver, Vehicle No, and Route).
+
+2. Feature-Specific Requirements
+Live Tracking (Web-Based):
+
+Use the Geolocation API via the browser to get employee coordinates.
+
+Update a locations.csv file every 2-5 minutes via an AJAX/Fetch call.
+
+Admin Map: Integrate Google Maps API to display 10 markers. Clicking a marker shows the employee's name and last update time.
+
+Ordering Workflow:
+
+Inventory: Handle 5-6 fertilizer types (Metric Tons/Bags).
+
+Notifications: Upon order submission, trigger a WhatsApp notification to the MD (using a library like Twilio or a web-hook).
+
+Status Loop: Order status moves from Pending -> Approved (by MD) -> Dispatched (by Dispatcher).
+
+Logistics:
+
+Dispatcher adds: Driver Name, Mobile, Vehicle Number, and a multi-stop route (e.g., Vashi -> Bhilwara).
+
+Employee sees the "Dispatched" status and vehicle details in their login.
+
+3. Technical Constraints
+Database: Use CSV files (e.g., users.csv, orders.csv, locations.csv, inquiries.csv).
+
+Backend: simple PHP
+
+Frontend: Responsive HTML5/CSS3 and JavaScript (Bootstrap for UI).
+
+Public Website: A landing page with a "Become a Dealer" form that saves leads to inquiries.csv.
+
+4. Deliverables Needed
+Folder Structure: Organize the backend and frontend files.
+
+CSV Schema: Define headers for all CSV files.
+
+Live Tracking Logic: Explain how the browser will send coordinates in the background.
+
+Security: Simple session-based login for Admin, Employee, and Dispatcher.
