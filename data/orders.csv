@@ -1,1 +1,1 @@
-order_id,employee_id,employee_name,dealer_name,dealer_location,fertilizer_type,quantity_mt,quantity_bags,unit,status,created_at,approved_at,dispatched_at,driver_name,driver_mobile,vehicle_no,route,notes
+order_id,employee_id,employee_name,dealer_id,dealer_name,dealer_location,status,created_at,approved_at,dispatched_at,driver_name,driver_mobile,vehicle_no,route,freight_cost,notes

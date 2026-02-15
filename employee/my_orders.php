@@ -7,6 +7,11 @@ $session = getSession();
 $orders = readCSV(ORDERS_CSV);
 $myOrders = array_filter($orders, fn($o) => $o['employee_id'] == $session['user_id']);
 $myOrders = array_reverse(array_values($myOrders));
+$orderItems = readCSV(ORDER_ITEMS_CSV);
+$itemsByOrder = [];
+foreach ($orderItems as $item) {
+    $itemsByOrder[$item['order_id']][] = $item;
+}
 
 $pageTitle = 'My Orders';
 include __DIR__ . '/../includes/header.php';
@@ -22,18 +27,25 @@ include __DIR__ . '/../includes/header.php';
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead>
-                    <tr><th>ID</th><th>Dealer</th><th>Fertilizer</th><th>Qty</th><th>Status</th><th>Date</th><th>Dispatch Details</th></tr>
+                    <tr><th>ID</th><th>Dealer</th><th>Items</th><th>Status</th><th>Date</th><th>Dispatch Details</th></tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($myOrders as $order): ?>
+                    <?php foreach ($myOrders as $order):
+                        $oid = $order['order_id'];
+                        $items = $itemsByOrder[$oid] ?? [];
+                        $itemParts = [];
+                        foreach ($items as $it) {
+                            $itemParts[] = htmlspecialchars($it['fertilizer_name']) . ': ' . $it['quantity_bags'];
+                        }
+                        $itemsSummary = !empty($itemParts) ? implode(', ', $itemParts) . ' bags' : '-';
+                    ?>
                     <tr>
                         <td>#<?php echo $order['order_id']; ?></td>
                         <td>
                             <?php echo htmlspecialchars($order['dealer_name']); ?>
                             <br><small class="text-muted"><?php echo htmlspecialchars($order['dealer_location']); ?></small>
                         </td>
-                        <td><?php echo htmlspecialchars($order['fertilizer_type']); ?></td>
-                        <td><?php echo $order['quantity_mt']; ?> MT / <?php echo $order['quantity_bags']; ?> Bags</td>
+                        <td><?php echo $itemsSummary; ?></td>
                         <td><span class="status-badge status-<?php echo strtolower($order['status']); ?>"><?php echo $order['status']; ?></span></td>
                         <td><?php echo date('d M Y', strtotime($order['created_at'])); ?></td>
                         <td>
@@ -44,6 +56,9 @@ include __DIR__ . '/../includes/header.php';
                                     <strong><i class="bi bi-telephone"></i> Mobile:</strong> <?php echo htmlspecialchars($order['driver_mobile']); ?><br>
                                     <strong><i class="bi bi-car-front"></i> Vehicle:</strong> <?php echo htmlspecialchars($order['vehicle_no']); ?><br>
                                     <strong><i class="bi bi-signpost-2"></i> Route:</strong> <?php echo htmlspecialchars($order['route']); ?>
+                                    <?php if (!empty($order['freight_cost'])): ?><br>
+                                    <strong><i class="bi bi-currency-rupee"></i> Freight:</strong> ₹<?php echo htmlspecialchars($order['freight_cost']); ?>
+                                    <?php endif; ?>
                                 </small>
                             </div>
                             <?php else: ?>
@@ -53,7 +68,7 @@ include __DIR__ . '/../includes/header.php';
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($myOrders)): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-4">No orders found</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4">No orders found</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

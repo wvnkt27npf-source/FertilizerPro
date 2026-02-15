@@ -4,6 +4,51 @@ require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('admin');
 $session = getSession();
 
+$users = readCSV(USERS_CSV);
+$employees = array_filter($users, fn($u) => $u['role'] === 'employee');
+$filterEmployee = $_GET['history_employee'] ?? '';
+
+$locationHistory = readCSV(LOCATION_HISTORY_CSV);
+if (!empty($filterEmployee)) {
+    $locationHistory = array_filter($locationHistory, fn($h) => $h['employee_id'] == $filterEmployee);
+    $locationHistory = array_values($locationHistory);
+}
+
+$employeeDistances = [];
+$historyByEmployee = [];
+foreach (readCSV(LOCATION_HISTORY_CSV) as $h) {
+    $eid = $h['employee_id'];
+    if (!isset($historyByEmployee[$eid])) {
+        $historyByEmployee[$eid] = ['name' => $h['employee_name'], 'points' => []];
+    }
+    $historyByEmployee[$eid]['points'][] = $h;
+}
+
+function haversineDistance($lat1, $lon1, $lat2, $lon2) {
+    $R = 6371;
+    $dLat = deg2rad($lat2 - $lat1);
+    $dLon = deg2rad($lon2 - $lon1);
+    $a = sin($dLat/2) * sin($dLat/2) + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon/2) * sin($dLon/2);
+    $c = 2 * atan2(sqrt($a), sqrt(1-$a));
+    return $R * $c;
+}
+
+foreach ($historyByEmployee as $eid => $data) {
+    $totalDist = 0;
+    $points = $data['points'];
+    for ($i = 1; $i < count($points); $i++) {
+        $lat1 = floatval($points[$i-1]['latitude']);
+        $lon1 = floatval($points[$i-1]['longitude']);
+        $lat2 = floatval($points[$i]['latitude']);
+        $lon2 = floatval($points[$i]['longitude']);
+        if ($lat1 != 0 && $lon1 != 0 && $lat2 != 0 && $lon2 != 0) {
+            $totalDist += haversineDistance($lat1, $lon1, $lat2, $lon2);
+        }
+    }
+    $employeeDistances[$eid] = ['name' => $data['name'], 'distance' => round($totalDist, 2), 'points' => count($points)];
+}
+
+$token = getToken();
 $pageTitle = 'Live Tracking';
 include __DIR__ . '/../includes/header.php';
 ?>
@@ -37,8 +82,70 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+<div class="row g-4 mt-2">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-signpost-2"></i> Total Distance Traveled</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Employee</th><th>Points Logged</th><th>Distance (km)</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($employeeDistances as $stat): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($stat['name']); ?></td>
+                            <td><?php echo $stat['points']; ?></td>
+                            <td><?php echo $stat['distance']; ?> km</td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($employeeDistances)): ?>
+                        <tr><td colspan="3" class="text-center text-muted py-3">No history data</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Travel Log</h5>
+                <form method="GET" class="d-flex gap-2">
+                    <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
+                    <select class="form-select form-select-sm" name="history_employee" onchange="this.form.submit()" style="width:auto;">
+                        <option value="">All Employees</option>
+                        <?php foreach ($employees as $emp): ?>
+                        <option value="<?php echo $emp['user_id']; ?>" <?php echo $filterEmployee == $emp['user_id'] ? 'selected' : ''; ?>><?php echo htmlspecialchars($emp['name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </form>
+            </div>
+            <div class="card-body p-0" style="max-height:400px;overflow-y:auto;">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Employee</th><th>Latitude</th><th>Longitude</th><th>Timestamp</th></tr></thead>
+                    <tbody>
+                        <?php
+                        $historyToShow = array_slice(array_reverse($locationHistory), 0, 100);
+                        foreach ($historyToShow as $h): ?>
+                        <tr>
+                            <td><?php echo htmlspecialchars($h['employee_name']); ?></td>
+                            <td><?php echo htmlspecialchars($h['latitude']); ?></td>
+                            <td><?php echo htmlspecialchars($h['longitude']); ?></td>
+                            <td><?php echo htmlspecialchars($h['timestamp']); ?></td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($locationHistory)): ?>
+                        <tr><td colspan="4" class="text-center text-muted py-3">No history data</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php
-$token = getToken();
 $extraScripts = <<<SCRIPT
 <script>
 const AUTH_TOKEN = '{$token}';

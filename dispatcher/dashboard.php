@@ -5,6 +5,11 @@ requireRole('dispatcher');
 $session = getSession();
 
 $orders = readCSV(ORDERS_CSV);
+$orderItems = readCSV(ORDER_ITEMS_CSV);
+$itemsByOrder = [];
+foreach ($orderItems as $item) {
+    $itemsByOrder[$item['order_id']][] = $item;
+}
 $approvedOrders = array_filter($orders, fn($o) => $o['status'] === 'Approved');
 $dispatchedOrders = array_filter($orders, fn($o) => $o['status'] === 'Dispatched');
 $pendingOrders = array_filter($orders, fn($o) => $o['status'] === 'Pending');
@@ -53,21 +58,28 @@ include __DIR__ . '/../includes/header.php';
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
-                <thead><tr><th>ID</th><th>Dealer</th><th>Fertilizer</th><th>Qty</th><th>Action</th></tr></thead>
+                <thead><tr><th>ID</th><th>Dealer</th><th>Items</th><th>Action</th></tr></thead>
                 <tbody>
                     <?php
                     $recentApproved = array_slice(array_reverse(array_values($approvedOrders)), 0, 10);
-                    foreach ($recentApproved as $order): ?>
+                    foreach ($recentApproved as $order):
+                        $oid = $order['order_id'];
+                        $items = $itemsByOrder[$oid] ?? [];
+                        $itemParts = [];
+                        foreach ($items as $it) {
+                            $itemParts[] = htmlspecialchars($it['fertilizer_name']) . ': ' . $it['quantity_bags'];
+                        }
+                        $itemsSummary = !empty($itemParts) ? implode(', ', $itemParts) . ' bags' : '-';
+                    ?>
                     <tr>
                         <td><span class="fw-600">#<?php echo $order['order_id']; ?></span></td>
                         <td><?php echo htmlspecialchars($order['dealer_name']); ?> <small class="text-muted">(<?php echo htmlspecialchars($order['dealer_location']); ?>)</small></td>
-                        <td><?php echo htmlspecialchars($order['fertilizer_type']); ?></td>
-                        <td><span class="fw-600"><?php echo $order['quantity_mt']; ?> MT</span></td>
+                        <td><?php echo $itemsSummary; ?></td>
                         <td><a href="<?php echo tokenUrl('/dispatcher/orders.php?dispatch=' . $order['order_id']); ?>" class="btn btn-sm btn-success"><i class="bi bi-truck"></i> Dispatch</a></td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($recentApproved)): ?>
-                    <tr><td colspan="5" class="text-center py-4"><div class="empty-state"><i class="bi bi-inbox" style="font-size:1.5rem;"></i><br><span class="text-muted">No orders ready for dispatch</span></div></td></tr>
+                    <tr><td colspan="4" class="text-center py-4"><div class="empty-state"><i class="bi bi-inbox" style="font-size:1.5rem;"></i><br><span class="text-muted">No orders ready for dispatch</span></div></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

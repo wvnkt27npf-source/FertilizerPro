@@ -32,7 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         'ultramsg_instance_id' => trim($_POST['ultramsg_instance_id'] ?? ''),
         'ultramsg_token' => trim($_POST['ultramsg_token'] ?? ''),
         'notification_enabled' => isset($_POST['notification_enabled']) ? 'yes' : 'no',
-        'admin_mobile' => trim($_POST['admin_mobile'] ?? '')
+        'admin_mobile' => trim($_POST['admin_mobile'] ?? ''),
+        'group_orders' => trim($_POST['group_orders'] ?? ''),
+        'group_inquiries' => trim($_POST['group_inquiries'] ?? ''),
+        'group_dispatched' => trim($_POST['group_dispatched'] ?? '')
     ];
     if (saveSettings($newSettings)) {
         $msg = 'Settings saved successfully!';
@@ -127,6 +130,41 @@ include __DIR__ . '/../includes/header.php';
                         <div class="form-text">When enabled, MD will receive WhatsApp alerts for new orders</div>
                     </div>
                     <button type="submit" class="btn btn-success"><i class="bi bi-save"></i> Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-people-fill"></i> WhatsApp Group Notifications</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <?php echo tokenInput(); ?>
+                    <input type="hidden" name="save_settings" value="1">
+                    <input type="hidden" name="ultramsg_instance_id" value="<?php echo htmlspecialchars($settings['ultramsg_instance_id'] ?? ''); ?>">
+                    <input type="hidden" name="ultramsg_token" value="<?php echo htmlspecialchars($settings['ultramsg_token'] ?? ''); ?>">
+                    <input type="hidden" name="admin_mobile" value="<?php echo htmlspecialchars($settings['admin_mobile'] ?? ''); ?>">
+                    <?php if (($settings['notification_enabled'] ?? '') === 'yes'): ?>
+                    <input type="hidden" name="notification_enabled" value="1">
+                    <?php endif; ?>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Group for Orders</label>
+                        <input type="text" class="form-control" name="group_orders" value="<?php echo htmlspecialchars($settings['group_orders'] ?? ''); ?>" placeholder="e.g., 120363012345678901@g.us">
+                        <div class="form-text">Enter WhatsApp group ID from UltraMsg</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Group for Inquiries</label>
+                        <input type="text" class="form-control" name="group_inquiries" value="<?php echo htmlspecialchars($settings['group_inquiries'] ?? ''); ?>" placeholder="e.g., 120363012345678901@g.us">
+                        <div class="form-text">Enter WhatsApp group ID from UltraMsg</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Group for Dispatched</label>
+                        <input type="text" class="form-control" name="group_dispatched" value="<?php echo htmlspecialchars($settings['group_dispatched'] ?? ''); ?>" placeholder="e.g., 120363012345678901@g.us">
+                        <div class="form-text">Enter WhatsApp group ID from UltraMsg</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save Group Settings</button>
                 </form>
             </div>
         </div>

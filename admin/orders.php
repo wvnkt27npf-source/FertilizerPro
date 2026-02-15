@@ -7,6 +7,12 @@ $session = getSession();
 $orders = readCSV(ORDERS_CSV);
 $orders = array_reverse($orders);
 
+$orderItems = readCSV(ORDER_ITEMS_CSV);
+$itemsByOrder = [];
+foreach ($orderItems as $item) {
+    $itemsByOrder[$item['order_id']][] = $item;
+}
+
 $statusFilter = $_GET['status'] ?? 'all';
 if ($statusFilter !== 'all') {
     $orders = array_filter($orders, fn($o) => $o['status'] === $statusFilter);
@@ -36,11 +42,19 @@ include __DIR__ . '/../includes/header.php';
                 <thead>
                     <tr>
                         <th>Order ID</th><th>Employee</th><th>Dealer</th><th>Fertilizer</th>
-                        <th>Quantity</th><th>Status</th><th>Date</th><th>Actions</th>
+                        <th>Status</th><th>Date</th><th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($orders as $order): ?>
+                    <?php
+                    $items = $itemsByOrder[$order['order_id']] ?? [];
+                    $itemsSummary = [];
+                    foreach ($items as $item) {
+                        $itemsSummary[] = htmlspecialchars($item['fertilizer_name']) . ' (' . $item['quantity_bags'] . ' bags)';
+                    }
+                    $itemsText = !empty($itemsSummary) ? implode(', ', $itemsSummary) : '-';
+                    ?>
                     <tr>
                         <td>#<?php echo $order['order_id']; ?></td>
                         <td><?php echo htmlspecialchars($order['employee_name']); ?></td>
@@ -48,8 +62,7 @@ include __DIR__ . '/../includes/header.php';
                             <?php echo htmlspecialchars($order['dealer_name']); ?>
                             <br><small class="text-muted"><?php echo htmlspecialchars($order['dealer_location']); ?></small>
                         </td>
-                        <td><?php echo htmlspecialchars($order['fertilizer_type']); ?></td>
-                        <td><?php echo $order['quantity_mt']; ?> MT / <?php echo $order['quantity_bags']; ?> Bags</td>
+                        <td><?php echo $itemsText; ?></td>
                         <td><span class="status-badge status-<?php echo strtolower($order['status']); ?>"><?php echo $order['status']; ?></span></td>
                         <td><?php echo date('d M Y', strtotime($order['created_at'])); ?></td>
                         <td>
@@ -80,7 +93,7 @@ include __DIR__ . '/../includes/header.php';
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($orders)): ?>
-                    <tr><td colspan="8" class="text-center text-muted py-4">No orders found</td></tr>
+                    <tr><td colspan="7" class="text-center text-muted py-4">No orders found</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

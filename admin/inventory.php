@@ -11,9 +11,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['update_stock'])) {
         $fertilizerId = $_POST['fertilizer_id'];
         updateCSVRow(INVENTORY_CSV, 'fertilizer_id', $fertilizerId, [
-            'stock_mt' => $_POST['stock_mt'],
             'stock_bags' => $_POST['stock_bags'],
-            'price_per_mt' => $_POST['price_per_mt'],
+            'price_per_bag' => $_POST['price_per_bag'],
             'last_updated' => date('Y-m-d')
         ]);
         $msg = 'Stock updated successfully!';
@@ -25,9 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             appendCSV(INVENTORY_CSV, [
                 'fertilizer_id' => $nextId,
                 'fertilizer_name' => $name,
-                'stock_mt' => $_POST['stock_mt'] ?? '0',
                 'stock_bags' => $_POST['stock_bags'] ?? '0',
-                'price_per_mt' => $_POST['price_per_mt'] ?? '0',
+                'price_per_bag' => $_POST['price_per_bag'] ?? '0',
                 'last_updated' => date('Y-m-d')
             ]);
             $msg = 'New fertilizer "' . htmlspecialchars($name) . '" added!';
@@ -79,16 +77,12 @@ include __DIR__ . '/../includes/header.php';
                     <input type="hidden" name="update_stock" value="1">
                     <input type="hidden" name="fertilizer_id" value="<?php echo $item['fertilizer_id']; ?>">
                     <div class="mb-2">
-                        <label class="form-label fw-semibold">Stock (Metric Tons)</label>
-                        <input type="number" class="form-control" name="stock_mt" value="<?php echo $item['stock_mt']; ?>" step="0.01">
-                    </div>
-                    <div class="mb-2">
                         <label class="form-label fw-semibold">Stock (Bags)</label>
                         <input type="number" class="form-control" name="stock_bags" value="<?php echo $item['stock_bags']; ?>">
                     </div>
                     <div class="mb-2">
-                        <label class="form-label fw-semibold">Price per MT (INR)</label>
-                        <input type="number" class="form-control" name="price_per_mt" value="<?php echo $item['price_per_mt']; ?>" step="0.01">
+                        <label class="form-label fw-semibold">Price per Bag (INR)</label>
+                        <input type="number" class="form-control" name="price_per_bag" value="<?php echo $item['price_per_bag']; ?>" step="0.01">
                     </div>
                     <div class="mb-3">
                         <small class="text-muted">Last Updated: <?php echo $item['last_updated']; ?></small>
@@ -119,19 +113,13 @@ include __DIR__ . '/../includes/header.php';
                         <label class="form-label fw-semibold">Fertilizer Name *</label>
                         <input type="text" class="form-control" name="fertilizer_name" required placeholder="e.g., Zinc Sulphate (33%)">
                     </div>
-                    <div class="row g-3">
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Stock (MT)</label>
-                            <input type="number" class="form-control" name="stock_mt" value="0" step="0.01">
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-semibold">Stock (Bags)</label>
-                            <input type="number" class="form-control" name="stock_bags" value="0">
-                        </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Stock (Bags)</label>
+                        <input type="number" class="form-control" name="stock_bags" value="0">
                     </div>
-                    <div class="mt-3">
-                        <label class="form-label fw-semibold">Price per MT (INR)</label>
-                        <input type="number" class="form-control" name="price_per_mt" value="0" step="0.01">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Price per Bag (INR)</label>
+                        <input type="number" class="form-control" name="price_per_bag" value="0" step="0.01">
                     </div>
                 </div>
                 <div class="modal-footer">

@@ -11,46 +11,118 @@ $inventory = readCSV(INVENTORY_CSV);
 $success = '';
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_request'])) {
+    $drName = trim($_POST['dr_dealer_name'] ?? '');
+    $drLocation = trim($_POST['dr_location'] ?? '');
+    $drContact = trim($_POST['dr_contact_person'] ?? '');
+    $drMobile = trim($_POST['dr_mobile'] ?? '');
+
+    if (empty($drName) || empty($drLocation) || empty($drContact) || empty($drMobile)) {
+        $error = 'Please fill in all dealer request fields.';
+    } else {
+        $reqId = getNextId(DEALER_REQUESTS_CSV, 'request_id');
+        $request = [
+            'request_id' => $reqId,
+            'employee_id' => $session['user_id'],
+            'employee_name' => $session['name'],
+            'dealer_name' => $drName,
+            'location' => $drLocation,
+            'contact_person' => $drContact,
+            'mobile' => $drMobile,
+            'status' => 'pending',
+            'created_at' => date('Y-m-d H:i:s'),
+            'approved_at' => ''
+        ];
+        if (appendCSV(DEALER_REQUESTS_CSV, $request)) {
+            $success = 'Dealer request submitted successfully! Waiting for admin approval.';
+        } else {
+            $error = 'Failed to submit dealer request. Please try again.';
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id']) && !isset($_POST['dealer_request'])) {
     $dealerId = $_POST['dealer_id'] ?? '';
-    $fertilizerId = $_POST['fertilizer_id'] ?? '';
-    $quantityMt = $_POST['quantity_mt'] ?? '';
-    $quantityBags = $_POST['quantity_bags'] ?? '';
+    $fertilizerIds = $_POST['fertilizer_id'] ?? [];
+    $quantityBags = $_POST['quantity_bags'] ?? [];
     $notes = trim($_POST['notes'] ?? '');
 
-    if (empty($dealerId) || empty($fertilizerId) || (empty($quantityMt) && empty($quantityBags))) {
+    if (empty($dealerId) || empty($fertilizerIds) || !is_array($fertilizerIds)) {
         $error = 'Please fill in all required fields.';
     } else {
-        $dealer = null;
-        foreach ($dealers as $d) { if ($d['dealer_id'] == $dealerId) { $dealer = $d; break; } }
-        $fertilizer = null;
-        foreach ($inventory as $f) { if ($f['fertilizer_id'] == $fertilizerId) { $fertilizer = $f; break; } }
+        $validItems = [];
+        foreach ($fertilizerIds as $idx => $fId) {
+            $qty = (int)($quantityBags[$idx] ?? 0);
+            if (!empty($fId) && $qty > 0) {
+                $validItems[] = ['fertilizer_id' => $fId, 'quantity_bags' => $qty];
+            }
+        }
 
-        if (!$dealer || !$fertilizer) {
-            $error = 'Invalid dealer or fertilizer selection.';
+        if (empty($validItems)) {
+            $error = 'Please add at least one fertilizer with a valid quantity.';
         } else {
-            $nextId = getNextId(ORDERS_CSV, 'order_id');
-            $order = [
-                'order_id' => $nextId,
-                'employee_id' => $session['user_id'],
-                'employee_name' => $session['name'],
-                'dealer_name' => $dealer['dealer_name'],
-                'dealer_location' => $dealer['location'],
-                'fertilizer_type' => $fertilizer['fertilizer_name'],
-                'quantity_mt' => $quantityMt ?: '0',
-                'quantity_bags' => $quantityBags ?: '0',
-                'unit' => 'MT',
-                'status' => 'Pending',
-                'created_at' => date('Y-m-d H:i:s'),
-                'approved_at' => '', 'dispatched_at' => '',
-                'driver_name' => '', 'driver_mobile' => '',
-                'vehicle_no' => '', 'route' => '', 'notes' => $notes
-            ];
-            if (appendCSV(ORDERS_CSV, $order)) {
-                notifyNewOrder($nextId, $session['name'], $dealer['dealer_name'], $fertilizer['fertilizer_name'], $quantityMt ?: '0');
-                $success = 'Order #' . $nextId . ' placed successfully! Waiting for MD approval.';
+            $dealer = null;
+            foreach ($dealers as $d) { if ($d['dealer_id'] == $dealerId) { $dealer = $d; break; } }
+
+            if (!$dealer) {
+                $error = 'Invalid dealer selection.';
             } else {
-                $error = 'Failed to place order. Please try again.';
+                $orderId = getNextId(ORDERS_CSV, 'order_id');
+                $order = [
+                    'order_id' => $orderId,
+                    'employee_id' => $session['user_id'],
+                    'employee_name' => $session['name'],
+                    'dealer_id' => $dealerId,
+                    'dealer_name' => $dealer['dealer_name'],
+                    'dealer_location' => $dealer['location'],
+                    'status' => 'Pending',
+                    'created_at' => date('Y-m-d H:i:s'),
+                    'approved_at' => '',
+                    'dispatched_at' => '',
+                    'driver_name' => '',
+                    'driver_mobile' => '',
+                    'vehicle_no' => '',
+                    'route' => '',
+                    'freight_cost' => '',
+                    'notes' => $notes
+                ];
+
+                if (appendCSV(ORDERS_CSV, $order)) {
+                    $itemId = getNextId(ORDER_ITEMS_CSV, 'item_id');
+                    $fertilizerNames = [];
+                    foreach ($validItems as $vi) {
+                        $fertName = '';
+                        foreach ($inventory as $f) {
+                            if ($f['fertilizer_id'] == $vi['fertilizer_id']) {
+                                $fertName = $f['fertilizer_name'];
+                                break;
+                            }
+                        }
+                        $item = [
+                            'item_id' => $itemId,
+                            'order_id' => $orderId,
+                            'fertilizer_id' => $vi['fertilizer_id'],
+                            'fertilizer_name' => $fertName,
+                            'quantity_bags' => $vi['quantity_bags']
+                        ];
+                        appendCSV(ORDER_ITEMS_CSV, $item);
+                        $fertilizerNames[] = $fertName . ' (' . $vi['quantity_bags'] . ' bags)';
+                        $itemId++;
+                    }
+                    $itemsSummary = implode(', ', $fertilizerNames);
+                    $notifyItems = [];
+                    foreach ($validItems as $vi) {
+                        $fn = '';
+                        foreach ($inventory as $f) {
+                            if ($f['fertilizer_id'] == $vi['fertilizer_id']) { $fn = $f['fertilizer_name']; break; }
+                        }
+                        $notifyItems[] = ['fertilizer_name' => $fn, 'quantity_bags' => $vi['quantity_bags']];
+                    }
+                    notifyNewOrder($orderId, $session['name'], $dealer['dealer_name'], $notifyItems);
+                    $success = 'Order #' . $orderId . ' placed successfully with ' . count($validItems) . ' item(s)! Waiting for MD approval.';
+                } else {
+                    $error = 'Failed to place order. Please try again.';
+                }
             }
         }
     }
@@ -75,41 +147,59 @@ include __DIR__ . '/../includes/header.php';
                 <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> <?php echo $error; ?></div>
                 <?php endif; ?>
 
-                <form method="POST">
+                <form method="POST" id="orderForm">
                     <?php echo tokenInput(); ?>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Select Dealer *</label>
-                        <select class="form-select" name="dealer_id" required>
-                            <option value="">-- Choose Dealer --</option>
-                            <?php foreach ($dealers as $dealer): ?>
-                            <option value="<?php echo $dealer['dealer_id']; ?>">
-                                <?php echo htmlspecialchars($dealer['dealer_name']); ?> (<?php echo htmlspecialchars($dealer['location']); ?>)
-                            </option>
-                            <?php endforeach; ?>
-                        </select>
+                        <div class="d-flex gap-2">
+                            <select class="form-select" name="dealer_id" required>
+                                <option value="">-- Choose Dealer --</option>
+                                <?php foreach ($dealers as $dealer): ?>
+                                <option value="<?php echo $dealer['dealer_id']; ?>">
+                                    <?php echo htmlspecialchars($dealer['dealer_name']); ?> (<?php echo htmlspecialchars($dealer['location']); ?>)
+                                </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="button" class="btn btn-outline-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#dealerRequestModal">
+                                <i class="bi bi-plus-lg"></i> Request New Dealer
+                            </button>
+                        </div>
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Select Fertilizer *</label>
-                        <select class="form-select" name="fertilizer_id" required id="fertilizerSelect" onchange="updateStock()">
-                            <option value="">-- Choose Fertilizer --</option>
-                            <?php foreach ($inventory as $item): ?>
-                            <option value="<?php echo $item['fertilizer_id']; ?>" data-stock-mt="<?php echo $item['stock_mt']; ?>" data-stock-bags="<?php echo $item['stock_bags']; ?>">
-                                <?php echo htmlspecialchars($item['fertilizer_name']); ?> (Stock: <?php echo $item['stock_mt']; ?> MT)
-                            </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <div id="stockInfo" class="form-text"></div>
-                    </div>
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Quantity (Metric Tons)</label>
-                            <input type="number" class="form-control" name="quantity_mt" step="0.01" min="0">
+                        <label class="form-label fw-semibold">Fertilizer Items *</label>
+                        <div id="fertilizerItems">
+                            <div class="fertilizer-row border rounded p-3 mb-2" data-index="0">
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Fertilizer</label>
+                                        <select class="form-select fertilizer-select" name="fertilizer_id[]" required onchange="updateRowStock(this)">
+                                            <option value="">-- Choose Fertilizer --</option>
+                                            <?php foreach ($inventory as $item): ?>
+                                            <option value="<?php echo $item['fertilizer_id']; ?>" data-stock="<?php echo $item['stock_bags']; ?>">
+                                                <?php echo htmlspecialchars($item['fertilizer_name']); ?>
+                                            </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <div class="stock-info form-text"></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Quantity (Bags)</label>
+                                        <input type="number" class="form-control" name="quantity_bags[]" min="1" required placeholder="Enter bags">
+                                    </div>
+                                    <div class="col-md-2 text-end">
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-row-btn" onclick="removeRow(this)" style="display:none;" title="Remove item">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Quantity (Bags)</label>
-                            <input type="number" class="form-control" name="quantity_bags" min="0">
-                        </div>
+                        <button type="button" class="btn btn-outline-success btn-sm mt-1" onclick="addFertilizerRow()">
+                            <i class="bi bi-plus-circle"></i> Add Another Fertilizer
+                        </button>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Notes</label>
                         <textarea class="form-control" name="notes" rows="2" placeholder="Any special instructions..."></textarea>
@@ -123,18 +213,111 @@ include __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
+<div class="modal fade" id="dealerRequestModal" tabindex="-1" aria-labelledby="dealerRequestModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                <?php echo tokenInput(); ?>
+                <input type="hidden" name="dealer_request" value="1">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="dealerRequestModalLabel"><i class="bi bi-shop" style="color:var(--primary);"></i> Request New Dealer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Dealer Name *</label>
+                        <input type="text" class="form-control" name="dr_dealer_name" required placeholder="Enter dealer name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Location *</label>
+                        <input type="text" class="form-control" name="dr_location" required placeholder="City / Area">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Contact Person *</label>
+                        <input type="text" class="form-control" name="dr_contact_person" required placeholder="Full name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Mobile Number *</label>
+                        <input type="tel" class="form-control" name="dr_mobile" required placeholder="10-digit mobile" pattern="[0-9]{10}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-send"></i> Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <?php
-$extraScripts = <<<'SCRIPT'
+$inventoryJson = json_encode($inventory);
+$extraScripts = <<<SCRIPT
 <script>
-function updateStock() {
-    let sel = document.getElementById('fertilizerSelect');
-    let opt = sel.options[sel.selectedIndex];
-    let info = document.getElementById('stockInfo');
+var inventoryData = {$inventoryJson};
+
+function updateRowStock(sel) {
+    var row = sel.closest('.fertilizer-row');
+    var info = row.querySelector('.stock-info');
+    var opt = sel.options[sel.selectedIndex];
     if (opt.value) {
-        info.innerHTML = 'Available: ' + opt.dataset.stockMt + ' MT / ' + opt.dataset.stockBags + ' Bags';
-        info.className = 'form-text text-success';
-    } else { info.innerHTML = ''; }
+        info.innerHTML = '<i class="bi bi-box-seam"></i> Available: ' + opt.dataset.stock + ' Bags';
+        info.className = 'stock-info form-text text-success';
+    } else {
+        info.innerHTML = '';
+        info.className = 'stock-info form-text';
+    }
 }
+
+function addFertilizerRow() {
+    var container = document.getElementById('fertilizerItems');
+    var rows = container.querySelectorAll('.fertilizer-row');
+    var idx = rows.length;
+    var optionsHtml = '<option value="">-- Choose Fertilizer --</option>';
+    inventoryData.forEach(function(item) {
+        optionsHtml += '<option value="' + item.fertilizer_id + '" data-stock="' + item.stock_bags + '">' + escapeHtml(item.fertilizer_name) + '</option>';
+    });
+    var html = '<div class="fertilizer-row border rounded p-3 mb-2" data-index="' + idx + '">' +
+        '<div class="row g-2 align-items-end">' +
+        '<div class="col-md-6">' +
+        '<label class="form-label">Fertilizer</label>' +
+        '<select class="form-select fertilizer-select" name="fertilizer_id[]" required onchange="updateRowStock(this)">' + optionsHtml + '</select>' +
+        '<div class="stock-info form-text"></div>' +
+        '</div>' +
+        '<div class="col-md-4">' +
+        '<label class="form-label">Quantity (Bags)</label>' +
+        '<input type="number" class="form-control" name="quantity_bags[]" min="1" required placeholder="Enter bags">' +
+        '</div>' +
+        '<div class="col-md-2 text-end">' +
+        '<button type="button" class="btn btn-outline-danger btn-sm remove-row-btn" onclick="removeRow(this)" title="Remove item"><i class="bi bi-trash"></i></button>' +
+        '</div>' +
+        '</div>' +
+        '</div>';
+    container.insertAdjacentHTML('beforeend', html);
+    updateRemoveButtons();
+}
+
+function removeRow(btn) {
+    var row = btn.closest('.fertilizer-row');
+    row.remove();
+    updateRemoveButtons();
+}
+
+function updateRemoveButtons() {
+    var rows = document.querySelectorAll('#fertilizerItems .fertilizer-row');
+    rows.forEach(function(row) {
+        var btn = row.querySelector('.remove-row-btn');
+        if (btn) btn.style.display = rows.length > 1 ? '' : 'none';
+    });
+}
+
+function escapeHtml(text) {
+    var d = document.createElement('div');
+    d.textContent = text;
+    return d.innerHTML;
+}
+
+updateRemoveButtons();
 </script>
 SCRIPT;
 include __DIR__ . '/../includes/footer.php';

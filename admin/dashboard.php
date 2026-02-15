@@ -5,6 +5,11 @@ requireRole('admin');
 $session = getSession();
 
 $orders = readCSV(ORDERS_CSV);
+$orderItems = readCSV(ORDER_ITEMS_CSV);
+$itemsByOrder = [];
+foreach ($orderItems as $item) {
+    $itemsByOrder[$item['order_id']][] = $item;
+}
 $locations = readCSV(LOCATIONS_CSV);
 $inquiries = readCSV(INQUIRIES_CSV);
 $inventory = readCSV(INVENTORY_CSV);
@@ -92,18 +97,24 @@ include __DIR__ . '/../includes/header.php';
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead>
-                            <tr><th>ID</th><th>Employee</th><th>Dealer</th><th>Fertilizer</th><th>Qty</th><th>Date</th><th>Action</th></tr>
+                            <tr><th>ID</th><th>Employee</th><th>Dealer</th><th>Items</th><th>Date</th><th>Action</th></tr>
                         </thead>
                         <tbody>
                             <?php
                             $recentPending = array_slice(array_reverse(array_values($pendingOrders)), 0, 5);
-                            foreach ($recentPending as $order): ?>
+                            foreach ($recentPending as $order):
+                            $items = $itemsByOrder[$order['order_id']] ?? [];
+                            $itemsSummary = [];
+                            foreach ($items as $itm) {
+                                $itemsSummary[] = htmlspecialchars($itm['fertilizer_name']) . ' (' . $itm['quantity_bags'] . ' bags)';
+                            }
+                            $itemsText = !empty($itemsSummary) ? implode(', ', $itemsSummary) : '-';
+                            ?>
                             <tr>
                                 <td><span class="fw-600">#<?php echo $order['order_id']; ?></span></td>
                                 <td><?php echo htmlspecialchars($order['employee_name']); ?></td>
                                 <td><?php echo htmlspecialchars($order['dealer_name']); ?></td>
-                                <td><?php echo htmlspecialchars($order['fertilizer_type']); ?></td>
-                                <td><span class="fw-600"><?php echo $order['quantity_mt']; ?> MT</span></td>
+                                <td><?php echo $itemsText; ?></td>
                                 <td><?php echo date('d M', strtotime($order['created_at'])); ?></td>
                                 <td>
                                     <div class="d-flex gap-1">
@@ -124,7 +135,7 @@ include __DIR__ . '/../includes/header.php';
                             </tr>
                             <?php endforeach; ?>
                             <?php if (empty($recentPending)): ?>
-                            <tr><td colspan="7" class="text-center py-4"><div class="empty-state"><i class="bi bi-inbox" style="font-size:1.5rem;"></i><br><span class="text-muted">No pending orders</span></div></td></tr>
+                            <tr><td colspan="6" class="text-center py-4"><div class="empty-state"><i class="bi bi-inbox" style="font-size:1.5rem;"></i><br><span class="text-muted">No pending orders</span></div></td></tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -168,7 +179,7 @@ include __DIR__ . '/../includes/header.php';
                     <?php foreach (array_slice($inventory, 0, 5) as $item): ?>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <span style="font-size:0.85rem;"><?php echo htmlspecialchars($item['fertilizer_name']); ?></span>
-                        <span class="badge" style="background:var(--primary-light); color:var(--primary-dark); font-size:0.75rem;"><?php echo $item['stock_mt']; ?> MT</span>
+                        <span class="badge" style="background:var(--primary-light); color:var(--primary-dark); font-size:0.75rem;"><?php echo $item['stock_bags']; ?> Bags</span>
                     </li>
                     <?php endforeach; ?>
                 </ul>

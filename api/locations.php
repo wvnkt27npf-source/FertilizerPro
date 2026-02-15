@@ -31,6 +31,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'duty_status' => 'on'
         ];
         $result = updateOrAppendLocation(LOCATIONS_CSV, $session['user_id'], $locationData);
+        $historyRow = [
+            'id' => getNextId(LOCATION_HISTORY_CSV, 'id'),
+            'employee_id' => $session['user_id'],
+            'employee_name' => $session['name'],
+            'latitude' => $lat,
+            'longitude' => $lng,
+            'timestamp' => date('Y-m-d H:i:s')
+        ];
+        appendCSV(LOCATION_HISTORY_CSV, $historyRow);
         echo json_encode(['success' => $result]);
         exit;
     }
@@ -47,6 +56,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'duty_status' => $status
         ];
         $result = updateOrAppendLocation(LOCATIONS_CSV, $session['user_id'], $locationData);
+        if (!empty($lat) && !empty($lng)) {
+            $historyRow = [
+                'id' => getNextId(LOCATION_HISTORY_CSV, 'id'),
+                'employee_id' => $session['user_id'],
+                'employee_name' => $session['name'],
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'timestamp' => date('Y-m-d H:i:s')
+            ];
+            appendCSV(LOCATION_HISTORY_CSV, $historyRow);
+        }
         echo json_encode(['success' => $result, 'status' => $status]);
         exit;
     }

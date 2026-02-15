@@ -26,6 +26,7 @@
         <div class="sidebar-section-label">Management</div>
         <a href="<?php echo tokenUrl('/admin/inventory.php'); ?>" class="sidebar-link <?php echo $currentPage === 'inventory.php' ? 'active' : ''; ?>"><i class="bi bi-box-seam-fill"></i> Inventory</a>
         <a href="<?php echo tokenUrl('/admin/dealers.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dealers.php' ? 'active' : ''; ?>"><i class="bi bi-shop"></i> Dealers</a>
+        <a href="<?php echo tokenUrl('/admin/dealer_requests.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dealer_requests.php' ? 'active' : ''; ?>"><i class="bi bi-shop-window"></i> Dealer Requests</a>
         <a href="<?php echo tokenUrl('/admin/users.php'); ?>" class="sidebar-link <?php echo $currentPage === 'users.php' ? 'active' : ''; ?>"><i class="bi bi-people-fill"></i> Users</a>
         <a href="<?php echo tokenUrl('/admin/inquiries.php'); ?>" class="sidebar-link <?php echo $currentPage === 'inquiries.php' ? 'active' : ''; ?>"><i class="bi bi-envelope-fill"></i> Inquiries</a>
 
@@ -38,6 +39,7 @@
         <a href="<?php echo tokenUrl('/employee/dashboard.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dashboard.php' ? 'active' : ''; ?>"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
         <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="sidebar-link <?php echo $currentPage === 'new_order.php' ? 'active' : ''; ?>"><i class="bi bi-plus-circle-fill"></i> New Order</a>
         <a href="<?php echo tokenUrl('/employee/my_orders.php'); ?>" class="sidebar-link <?php echo $currentPage === 'my_orders.php' ? 'active' : ''; ?>"><i class="bi bi-list-check"></i> My Orders</a>
+        <a href="<?php echo tokenUrl('/employee/dealer_request.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dealer_request.php' ? 'active' : ''; ?>"><i class="bi bi-shop-window"></i> Dealer Requests</a>
 
         <?php elseif ($session['role'] === 'dispatcher'): ?>
         <div class="sidebar-section-label">Menu</div>

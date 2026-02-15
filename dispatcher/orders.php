@@ -6,6 +6,31 @@ $session = getSession();
 
 $success = '';
 $error = '';
+$dispatchedOrderDetails = null;
+
+$allOrderItems = readCSV(ORDER_ITEMS_CSV);
+
+function getOrderItems($orderId, $allItems) {
+    return array_filter($allItems, fn($item) => $item['order_id'] == $orderId);
+}
+
+function getItemsSummary($orderId, $allItems) {
+    $items = getOrderItems($orderId, $allItems);
+    $parts = [];
+    foreach ($items as $item) {
+        $parts[] = htmlspecialchars($item['fertilizer_name']) . ': ' . $item['quantity_bags'];
+    }
+    return implode(', ', $parts);
+}
+
+function getItemsSummaryPlain($orderId, $allItems) {
+    $items = getOrderItems($orderId, $allItems);
+    $parts = [];
+    foreach ($items as $item) {
+        $parts[] = $item['fertilizer_name'] . ': ' . $item['quantity_bags'] . ' Bags';
+    }
+    return implode(', ', $parts);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dispatch_order'])) {
     $orderId = $_POST['order_id'];
@@ -13,21 +38,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dispatch_order'])) {
     $driverMobile = trim($_POST['driver_mobile'] ?? '');
     $vehicleNo = trim($_POST['vehicle_no'] ?? '');
     $route = trim($_POST['route'] ?? '');
+    $freightCost = trim($_POST['freight_cost'] ?? '0');
 
     if (empty($driverName) || empty($vehicleNo) || empty($route)) {
         $error = 'Please fill in all dispatch details.';
     } else {
+        $ordersBefore = readCSV(ORDERS_CSV);
+        $targetOrder = null;
+        foreach ($ordersBefore as $ob) {
+            if ($ob['order_id'] == $orderId) {
+                $targetOrder = $ob;
+                break;
+            }
+        }
+
         $updated = updateCSVRow(ORDERS_CSV, 'order_id', $orderId, [
             'status' => 'Dispatched',
             'dispatched_at' => date('Y-m-d H:i:s'),
             'driver_name' => $driverName,
             'driver_mobile' => $driverMobile,
             'vehicle_no' => $vehicleNo,
-            'route' => $route
+            'route' => $route,
+            'freight_cost' => $freightCost
         ]);
-        if ($updated) {
+        if ($updated && $targetOrder) {
             $success = 'Order #' . $orderId . ' has been dispatched successfully!';
-        } else {
+            $dispatchedOrderDetails = $targetOrder;
+            $dispatchedOrderDetails['driver_name'] = $driverName;
+            $dispatchedOrderDetails['driver_mobile'] = $driverMobile;
+            $dispatchedOrderDetails['vehicle_no'] = $vehicleNo;
+            $dispatchedOrderDetails['route'] = $route;
+            $dispatchedOrderDetails['freight_cost'] = $freightCost;
+            $dispatchedOrderDetails['dispatched_at'] = date('Y-m-d H:i:s');
+            $dispatchedOrderDetails['status'] = 'Dispatched';
+        } elseif (!$updated) {
             $error = 'Failed to update order. Please try again.';
         }
     }
@@ -61,7 +105,86 @@ include __DIR__ . '/../includes/header.php';
     <h4><i class="bi bi-truck" style="color:var(--primary);"></i> Order Dispatch</h4>
 </div>
 
-<?php if ($success): ?>
+<?php if ($success && $dispatchedOrderDetails): ?>
+<div class="alert alert-success alert-dismissible fade show">
+    <i class="bi bi-check-circle"></i> <?php echo $success; ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<div class="row justify-content-center mb-4">
+    <div class="col-lg-8">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Dispatch Confirmed - Order #<?php echo htmlspecialchars($dispatchedOrderDetails['order_id']); ?></h5>
+            </div>
+            <div class="card-body text-center">
+                <?php
+                    $itemsSummary = getItemsSummaryPlain($dispatchedOrderDetails['order_id'], $allOrderItems);
+                    $waMsg = "🚚 *Dispatch Details*\n";
+                    $waMsg .= "Order: #" . $dispatchedOrderDetails['order_id'] . "\n";
+                    $waMsg .= "Dealer: " . $dispatchedOrderDetails['dealer_name'] . "\n";
+                    $waMsg .= "Location: " . $dispatchedOrderDetails['dealer_location'] . "\n";
+                    $waMsg .= "Items: " . $itemsSummary . "\n";
+                    $waMsg .= "Vehicle: " . $dispatchedOrderDetails['vehicle_no'] . "\n";
+                    $waMsg .= "Route: " . $dispatchedOrderDetails['route'] . "\n";
+                    $waMsg .= "Freight Cost: ₹" . $dispatchedOrderDetails['freight_cost'] . "\n";
+                    $waMsg .= "Date: " . $dispatchedOrderDetails['dispatched_at'];
+                    $driverMobileClean = preg_replace('/[^0-9]/', '', $dispatchedOrderDetails['driver_mobile']);
+                    if (strlen($driverMobileClean) === 10) {
+                        $driverMobileClean = '91' . $driverMobileClean;
+                    }
+                    $waUrl = 'https://wa.me/' . $driverMobileClean . '?text=' . urlencode($waMsg);
+                ?>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="<?php echo $waUrl; ?>" target="_blank" class="btn btn-success btn-lg">
+                        <i class="bi bi-whatsapp"></i> Send to Driver via WhatsApp
+                    </a>
+                    <button type="button" class="btn btn-primary btn-lg" onclick="printReceipt()">
+                        <i class="bi bi-printer"></i> Print Receipt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="printReceiptArea" style="display:none;">
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <div style="text-align:center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 15px;">
+            <h2 style="margin:0;">Dispatch Receipt</h2>
+            <p style="margin:5px 0; color:#666;">Order #<?php echo htmlspecialchars($dispatchedOrderDetails['order_id']); ?></p>
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:15px;">
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold; width:40%;">Dealer</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['dealer_name']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Location</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['dealer_location']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Items</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($itemsSummary); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Driver</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['driver_name']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Driver Mobile</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['driver_mobile']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Vehicle No.</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['vehicle_no']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Route</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['route']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Freight Cost (Bhada)</td><td style="padding:8px; border-bottom:1px solid #ddd;">₹<?php echo htmlspecialchars($dispatchedOrderDetails['freight_cost']); ?></td></tr>
+            <tr><td style="padding:8px; border-bottom:1px solid #ddd; font-weight:bold;">Dispatched At</td><td style="padding:8px; border-bottom:1px solid #ddd;"><?php echo htmlspecialchars($dispatchedOrderDetails['dispatched_at']); ?></td></tr>
+        </table>
+        <div style="text-align:center; margin-top:20px; padding-top:10px; border-top:2px solid #333;">
+            <p style="color:#666; font-size:12px;">Generated on <?php echo date('d M Y, h:i A'); ?></p>
+        </div>
+    </div>
+</div>
+
+<script>
+function printReceipt() {
+    var content = document.getElementById('printReceiptArea').innerHTML;
+    var win = window.open('', '_blank', 'width=700,height=600');
+    win.document.write('<html><head><title>Dispatch Receipt</title>');
+    win.document.write('<style>body{font-family:Arial,sans-serif;} @media print{body{margin:0;}}</style>');
+    win.document.write('</head><body>');
+    win.document.write(content);
+    win.document.write('</body></html>');
+    win.document.close();
+    win.focus();
+    win.print();
+}
+</script>
+<?php elseif ($success): ?>
 <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle"></i> <?php echo $success; ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 <?php endif; ?>
 <?php if ($error): ?>
@@ -82,8 +205,18 @@ include __DIR__ . '/../includes/header.php';
                         <p><strong>Location:</strong> <?php echo htmlspecialchars($dispatchOrder['dealer_location']); ?></p>
                     </div>
                     <div class="col-md-6">
-                        <p><strong>Fertilizer:</strong> <?php echo htmlspecialchars($dispatchOrder['fertilizer_type']); ?></p>
-                        <p><strong>Quantity:</strong> <?php echo $dispatchOrder['quantity_mt']; ?> MT / <?php echo $dispatchOrder['quantity_bags']; ?> Bags</p>
+                        <?php
+                            $dispatchItems = getOrderItems($dispatchOrder['order_id'], $allOrderItems);
+                            if (!empty($dispatchItems)): ?>
+                            <p><strong>Items:</strong></p>
+                            <ul class="mb-0">
+                                <?php foreach ($dispatchItems as $di): ?>
+                                <li><?php echo htmlspecialchars($di['fertilizer_name']); ?>: <?php echo $di['quantity_bags']; ?> Bags</li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <p><strong>Items:</strong> <span class="text-muted">No items</span></p>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <hr>
@@ -107,6 +240,10 @@ include __DIR__ . '/../includes/header.php';
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Route (Multi-stop) *</label>
                             <input type="text" class="form-control" name="route" required placeholder="e.g., Vashi -> Bhilwara -> Jaipur">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Freight Cost / Bhada (₹)</label>
+                            <input type="number" class="form-control" name="freight_cost" min="0" step="1" placeholder="Enter freight cost in INR" value="0">
                         </div>
                         <div class="col-12 text-center mt-3">
                             <button type="submit" class="btn btn-success btn-lg px-5"><i class="bi bi-send"></i> Confirm Dispatch</button>
@@ -132,15 +269,20 @@ include __DIR__ . '/../includes/header.php';
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
-                <thead><tr><th>ID</th><th>Employee</th><th>Dealer</th><th>Fertilizer</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead>
+                <thead><tr><th>ID</th><th>Employee</th><th>Dealer</th><th>Items</th><th>Qty (Bags)</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
                     <?php foreach ($filteredOrders as $order): ?>
                     <tr>
                         <td>#<?php echo $order['order_id']; ?></td>
                         <td><?php echo htmlspecialchars($order['employee_name']); ?></td>
                         <td><?php echo htmlspecialchars($order['dealer_name']); ?> (<?php echo htmlspecialchars($order['dealer_location']); ?>)</td>
-                        <td><?php echo htmlspecialchars($order['fertilizer_type']); ?></td>
-                        <td><?php echo $order['quantity_mt']; ?> MT</td>
+                        <td><?php
+                            $orderItems = getOrderItems($order['order_id'], $allOrderItems);
+                            $names = [];
+                            foreach ($orderItems as $oi) { $names[] = htmlspecialchars($oi['fertilizer_name']); }
+                            echo !empty($names) ? implode(', ', $names) : '-';
+                        ?></td>
+                        <td><?php echo !empty($orderItems) ? getItemsSummary($order['order_id'], $allOrderItems) : '-'; ?></td>
                         <td><span class="status-badge status-<?php echo strtolower($order['status']); ?>"><?php echo $order['status']; ?></span></td>
                         <td>
                             <?php if ($order['status'] === 'Approved'): ?>
