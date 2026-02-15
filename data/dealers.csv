@@ -1,9 +1,9 @@
-dealer_id,dealer_name,location,contact_person,mobile,status
-1,Agri Traders Pvt Ltd,Vashi,Ramesh Agarwal,9871234560,active
-2,Kisan Fertilizers,Bhilwara,Sunil Mehra,9871234561,active
-3,Green Fields Supply,Jaipur,Prakash Jain,9871234562,active
-4,Shree Agro Chemicals,Udaipur,Dinesh Rathore,9871234563,active
-5,Bharat Fertilizer Depot,Jodhpur,Gopal Sharma,9871234564,active
-6,Rajasthan Agri Hub,Kota,Mahesh Gupta,9871234565,active
-7,Sunrise Fertilizers,Ajmer,Vijay Saini,9871234566,active
-8,National Agro Store,Nagpur,Rakesh Patil,9871234567,active
+dealer_id,dealer_name,location,city,state,contact_person,mobile,added_by,status
+1,Agri Traders Pvt Ltd,Vashi,Vashi,Maharashtra,Ramesh Agarwal,9871234560,Admin,active
+2,Kisan Fertilizers,Bhilwara,Bhilwara,Rajasthan,Sunil Mehra,9871234561,Admin,active
+3,Green Fields Supply,Jaipur,Jaipur,Rajasthan,Prakash Jain,9871234562,Admin,active
+4,Shree Agro Chemicals,Udaipur,Udaipur,Rajasthan,Dinesh Rathore,9871234563,Admin,active
+5,Bharat Fertilizer Depot,Jodhpur,Jodhpur,Rajasthan,Gopal Sharma,9871234564,Admin,active
+6,Rajasthan Agri Hub,Kota,Kota,Rajasthan,Mahesh Gupta,9871234565,Admin,active
+7,Sunrise Fertilizers,Ajmer,Ajmer,Rajasthan,Vijay Saini,9871234566,Admin,active
+8,National Agro Store,Nagpur,Nagpur,Maharashtra,Rakesh Patil,9871234567,Admin,active

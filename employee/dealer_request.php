@@ -22,7 +22,7 @@ include __DIR__ . '/../includes/header.php';
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
-                        <th>ID</th><th>Dealer Name</th><th>Location</th>
+                        <th>ID</th><th>Dealer Name</th><th>Location</th><th>City</th><th>State</th>
                         <th>Contact</th><th>Mobile</th><th>Status</th><th>Date</th>
                     </tr>
                 </thead>
@@ -32,6 +32,8 @@ include __DIR__ . '/../includes/header.php';
                         <td>#<?php echo $req['request_id']; ?></td>
                         <td><strong><?php echo htmlspecialchars($req['dealer_name']); ?></strong></td>
                         <td><?php echo htmlspecialchars($req['location']); ?></td>
+                        <td><?php echo htmlspecialchars($req['city'] ?? ''); ?></td>
+                        <td><?php echo htmlspecialchars($req['state'] ?? ''); ?></td>
                         <td><?php echo htmlspecialchars($req['contact_person']); ?></td>
                         <td><?php echo htmlspecialchars($req['mobile']); ?></td>
                         <td>
@@ -47,7 +49,7 @@ include __DIR__ . '/../includes/header.php';
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($myRequests)): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-4">No dealer requests found</td></tr>
+                    <tr><td colspan="9" class="text-center text-muted py-4">No dealer requests found</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

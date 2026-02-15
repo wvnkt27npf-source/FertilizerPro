@@ -30,8 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'dealer_id' => $nextDealerId,
                 'dealer_name' => $request['dealer_name'],
                 'location' => $request['location'],
+                'city' => $request['city'] ?? '',
+                'state' => $request['state'] ?? '',
                 'contact_person' => $request['contact_person'],
                 'mobile' => $request['mobile'],
+                'added_by' => $request['employee_name'],
                 'status' => 'active'
             ]);
             $msg = 'Dealer request approved and dealer added successfully!';
@@ -70,7 +73,7 @@ include __DIR__ . '/../includes/header.php';
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
-                        <th>ID</th><th>Employee</th><th>Dealer Name</th><th>Location</th>
+                        <th>ID</th><th>Employee</th><th>Dealer Name</th><th>Location</th><th>City</th><th>State</th>
                         <th>Contact</th><th>Mobile</th><th>Status</th><th>Date</th><th>Action</th>
                     </tr>
                 </thead>
@@ -78,9 +81,11 @@ include __DIR__ . '/../includes/header.php';
                     <?php foreach ($requests as $req): ?>
                     <tr>
                         <td>#<?php echo $req['request_id']; ?></td>
-                        <td><?php echo htmlspecialchars($req['employee_name']); ?></td>
+                        <td><span class="badge bg-info"><?php echo htmlspecialchars($req['employee_name']); ?></span></td>
                         <td><strong><?php echo htmlspecialchars($req['dealer_name']); ?></strong></td>
                         <td><?php echo htmlspecialchars($req['location']); ?></td>
+                        <td><?php echo htmlspecialchars($req['city'] ?? ''); ?></td>
+                        <td><?php echo htmlspecialchars($req['state'] ?? ''); ?></td>
                         <td><?php echo htmlspecialchars($req['contact_person']); ?></td>
                         <td><?php echo htmlspecialchars($req['mobile']); ?></td>
                         <td>
@@ -114,7 +119,7 @@ include __DIR__ . '/../includes/header.php';
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($requests)): ?>
-                    <tr><td colspan="9" class="text-center text-muted py-4">No dealer requests found</td></tr>
+                    <tr><td colspan="11" class="text-center text-muted py-4">No dealer requests found</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

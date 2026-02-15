@@ -17,6 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_request'])) {
     $drContact = trim($_POST['dr_contact_person'] ?? '');
     $drMobile = trim($_POST['dr_mobile'] ?? '');
 
+    $drCity = trim($_POST['dr_city'] ?? '');
+    $drState = trim($_POST['dr_state'] ?? '');
+
     if (empty($drName) || empty($drLocation) || empty($drContact) || empty($drMobile)) {
         $error = 'Please fill in all dealer request fields.';
     } else {
@@ -27,6 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_request'])) {
             'employee_name' => $session['name'],
             'dealer_name' => $drName,
             'location' => $drLocation,
+            'city' => $drCity,
+            'state' => $drState,
             'contact_person' => $drContact,
             'mobile' => $drMobile,
             'status' => 'pending',
@@ -229,8 +234,18 @@ include __DIR__ . '/../includes/header.php';
                         <input type="text" class="form-control" name="dr_dealer_name" required placeholder="Enter dealer name">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Location *</label>
-                        <input type="text" class="form-control" name="dr_location" required placeholder="City / Area">
+                        <label class="form-label fw-semibold">Location / Address *</label>
+                        <input type="text" class="form-control" name="dr_location" required placeholder="Full address / area">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">City</label>
+                            <input type="text" class="form-control" name="dr_city" placeholder="e.g., Jaipur">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">State</label>
+                            <input type="text" class="form-control" name="dr_state" placeholder="e.g., Rajasthan">
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Contact Person *</label>

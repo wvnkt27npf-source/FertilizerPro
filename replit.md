@@ -75,8 +75,8 @@ A web-based management system for a fertilizer company using CSV files as a data
 - **location_history.csv**: id, employee_id, employee_name, latitude, longitude, timestamp
 - **inquiries.csv**: inquiry_id, company_name, contact_person, mobile, email, address, city, state, timestamp, status
 - **inventory.csv**: fertilizer_id, fertilizer_name, stock_bags, price_per_bag, last_updated
-- **dealers.csv**: dealer_id, dealer_name, location, contact_person, mobile, status
-- **dealer_requests.csv**: request_id, employee_id, employee_name, dealer_name, location, contact_person, mobile, status, created_at, approved_at
+- **dealers.csv**: dealer_id, dealer_name, location, city, state, contact_person, mobile, added_by, status
+- **dealer_requests.csv**: request_id, employee_id, employee_name, dealer_name, location, city, state, contact_person, mobile, status, created_at, approved_at
 - **bags_stock.csv**: id, current_stock, low_stock_threshold, last_updated
 - **bags_inward.csv**: entry_id, quantity, supplier, date, notes, added_by, created_at
 - **settings.csv**: setting_key, setting_value (UltraMsg config + WhatsApp group IDs)
