@@ -1,0 +1,13 @@
+user_id,username,password_hash,role,name,mobile,status
+1,admin,admin123,admin,Managing Director,9876543210,active
+2,emp1,emp123,employee,Rajesh Kumar,9876543211,active
+3,emp2,emp123,employee,Suresh Patel,9876543212,active
+4,emp3,emp123,employee,Amit Singh,9876543213,active
+5,emp4,emp123,employee,Vikram Sharma,9876543214,active
+6,emp5,emp123,employee,Deepak Verma,9876543215,active
+7,emp6,emp123,employee,Manoj Gupta,9876543216,active
+8,emp7,emp123,employee,Kiran Yadav,9876543217,active
+9,emp8,emp123,employee,Sanjay Joshi,9876543218,active
+10,emp9,emp123,employee,Pradeep Tiwari,9876543219,active
+11,emp10,emp123,employee,Rahul Mishra,9876543220,active
+12,dispatch1,disp123,dispatcher,Dispatch Officer 1,9876543221,active

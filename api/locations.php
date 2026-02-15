@@ -1,0 +1,85 @@
+<?php
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/csv_handler.php';
+
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isLoggedIn() || $_SESSION['role'] !== 'employee') {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+        exit;
+    }
+
+    $input = json_decode(file_get_contents('php://input'), true);
+    if (!$input) {
+        $input = $_POST;
+    }
+
+    $action = $input['action'] ?? '';
+
+    if ($action === 'update_location') {
+        $lat = $input['latitude'] ?? '';
+        $lng = $input['longitude'] ?? '';
+
+        if (empty($lat) || empty($lng)) {
+            echo json_encode(['success' => false, 'message' => 'Invalid coordinates']);
+            exit;
+        }
+
+        $locationData = [
+            'employee_id' => $_SESSION['user_id'],
+            'employee_name' => $_SESSION['name'],
+            'latitude' => $lat,
+            'longitude' => $lng,
+            'timestamp' => date('Y-m-d H:i:s'),
+            'duty_status' => 'on'
+        ];
+
+        $result = updateOrAppendLocation(LOCATIONS_CSV, $_SESSION['user_id'], $locationData);
+        echo json_encode(['success' => $result]);
+        exit;
+    }
+
+    if ($action === 'toggle_duty') {
+        $status = $input['status'] ?? 'off';
+        $lat = $input['latitude'] ?? '';
+        $lng = $input['longitude'] ?? '';
+
+        $locationData = [
+            'employee_id' => $_SESSION['user_id'],
+            'employee_name' => $_SESSION['name'],
+            'latitude' => $lat,
+            'longitude' => $lng,
+            'timestamp' => date('Y-m-d H:i:s'),
+            'duty_status' => $status
+        ];
+
+        $result = updateOrAppendLocation(LOCATIONS_CSV, $_SESSION['user_id'], $locationData);
+        echo json_encode(['success' => $result, 'status' => $status]);
+        exit;
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $action = $_GET['action'] ?? '';
+
+    if ($action === 'get_all') {
+        $locations = readCSV(LOCATIONS_CSV);
+        echo json_encode(['success' => true, 'locations' => $locations]);
+        exit;
+    }
+
+    if ($action === 'get_status' && isLoggedIn()) {
+        $locations = readCSV(LOCATIONS_CSV);
+        foreach ($locations as $loc) {
+            if ($loc['employee_id'] == $_SESSION['user_id']) {
+                echo json_encode(['success' => true, 'location' => $loc]);
+                exit;
+            }
+        }
+        echo json_encode(['success' => true, 'location' => null]);
+        exit;
+    }
+}
+
+echo json_encode(['success' => false, 'message' => 'Invalid request']);
