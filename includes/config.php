@@ -14,6 +14,7 @@ define('DEALER_REQUESTS_CSV', DATA_PATH . 'dealer_requests.csv');
 define('LOCATION_HISTORY_CSV', DATA_PATH . 'location_history.csv');
 define('BAGS_STOCK_CSV', DATA_PATH . 'bags_stock.csv');
 define('BAGS_INWARD_CSV', DATA_PATH . 'bags_inward.csv');
+define('PRODUCTION_CSV', DATA_PATH . 'production.csv');
 
 if (!is_dir(SESSIONS_PATH)) {
     mkdir(SESSIONS_PATH, 0700, true);
@@ -81,9 +82,16 @@ function requireRole($role) {
         header('Location: /login.php');
         exit;
     }
-    if ($session['role'] !== $role) {
-        header('Location: /login.php');
-        exit;
+    if (is_array($role)) {
+        if (!in_array($session['role'], $role)) {
+            header('Location: /login.php');
+            exit;
+        }
+    } else {
+        if ($session['role'] !== $role) {
+            header('Location: /login.php');
+            exit;
+        }
     }
 }
 

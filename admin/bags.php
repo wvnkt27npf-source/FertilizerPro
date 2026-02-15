@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 require_once __DIR__ . '/../includes/notifications.php';
-requireRole('admin');
+requireRole(['admin', 'dispatcher']);
 $session = getSession();
 
 $msg = '';

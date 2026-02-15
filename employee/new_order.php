@@ -6,7 +6,9 @@ requireRole('employee');
 $session = getSession();
 
 $dealers = readCSV(DEALERS_CSV);
-$inventory = readCSV(INVENTORY_CSV);
+$allInventory = readCSV(INVENTORY_CSV);
+$inventory = array_filter($allInventory, fn($item) => intval($item['stock_bags']) > 0);
+$inventory = array_values($inventory);
 
 $success = '';
 $error = '';
@@ -56,14 +58,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id']) && !isse
         $error = 'Please fill in all required fields.';
     } else {
         $validItems = [];
+        $latestInventory = readCSV(INVENTORY_CSV);
+        $stockError = false;
         foreach ($fertilizerIds as $idx => $fId) {
             $qty = (int)($quantityBags[$idx] ?? 0);
             if (!empty($fId) && $qty > 0) {
-                $validItems[] = ['fertilizer_id' => $fId, 'quantity_bags' => $qty];
+                $found = false;
+                foreach ($latestInventory as $inv) {
+                    if ($inv['fertilizer_id'] == $fId) {
+                        $found = true;
+                        if (intval($inv['stock_bags']) <= 0) {
+                            $stockError = true;
+                            $error = htmlspecialchars($inv['fertilizer_name']) . ' is currently out of stock. Please refresh and try again.';
+                        }
+                        break;
+                    }
+                }
+                if (!$found) {
+                    $stockError = true;
+                    $error = 'Invalid fertilizer selected. Please refresh and try again.';
+                }
+                if (!$stockError) {
+                    $validItems[] = ['fertilizer_id' => $fId, 'quantity_bags' => $qty];
+                }
             }
         }
 
-        if (empty($validItems)) {
+        if ($stockError) {
+        } elseif (empty($validItems)) {
             $error = 'Please add at least one fertilizer with a valid quantity.';
         } else {
             $dealer = null;
@@ -97,7 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id']) && !isse
                     $fertilizerNames = [];
                     foreach ($validItems as $vi) {
                         $fertName = '';
-                        foreach ($inventory as $f) {
+                        foreach ($latestInventory as $f) {
                             if ($f['fertilizer_id'] == $vi['fertilizer_id']) {
                                 $fertName = $f['fertilizer_name'];
                                 break;
@@ -118,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id']) && !isse
                     $notifyItems = [];
                     foreach ($validItems as $vi) {
                         $fn = '';
-                        foreach ($inventory as $f) {
+                        foreach ($latestInventory as $f) {
                             if ($f['fertilizer_id'] == $vi['fertilizer_id']) { $fn = $f['fertilizer_name']; break; }
                         }
                         $notifyItems[] = ['fertilizer_name' => $fn, 'quantity_bags' => $vi['quantity_bags']];
@@ -178,15 +200,14 @@ include __DIR__ . '/../includes/header.php';
                                 <div class="row g-2 align-items-end">
                                     <div class="col-md-6">
                                         <label class="form-label">Fertilizer</label>
-                                        <select class="form-select fertilizer-select" name="fertilizer_id[]" required onchange="updateRowStock(this)">
+                                        <select class="form-select fertilizer-select" name="fertilizer_id[]" required>
                                             <option value="">-- Choose Fertilizer --</option>
                                             <?php foreach ($inventory as $item): ?>
-                                            <option value="<?php echo $item['fertilizer_id']; ?>" data-stock="<?php echo $item['stock_bags']; ?>">
+                                            <option value="<?php echo $item['fertilizer_id']; ?>">
                                                 <?php echo htmlspecialchars($item['fertilizer_name']); ?>
                                             </option>
                                             <?php endforeach; ?>
                                         </select>
-                                        <div class="stock-info form-text"></div>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label">Quantity (Bags)</label>
@@ -271,33 +292,19 @@ $extraScripts = <<<SCRIPT
 <script>
 var inventoryData = {$inventoryJson};
 
-function updateRowStock(sel) {
-    var row = sel.closest('.fertilizer-row');
-    var info = row.querySelector('.stock-info');
-    var opt = sel.options[sel.selectedIndex];
-    if (opt.value) {
-        info.innerHTML = '<i class="bi bi-box-seam"></i> Available: ' + opt.dataset.stock + ' Bags';
-        info.className = 'stock-info form-text text-success';
-    } else {
-        info.innerHTML = '';
-        info.className = 'stock-info form-text';
-    }
-}
-
 function addFertilizerRow() {
     var container = document.getElementById('fertilizerItems');
     var rows = container.querySelectorAll('.fertilizer-row');
     var idx = rows.length;
     var optionsHtml = '<option value="">-- Choose Fertilizer --</option>';
     inventoryData.forEach(function(item) {
-        optionsHtml += '<option value="' + item.fertilizer_id + '" data-stock="' + item.stock_bags + '">' + escapeHtml(item.fertilizer_name) + '</option>';
+        optionsHtml += '<option value="' + item.fertilizer_id + '">' + escapeHtml(item.fertilizer_name) + '</option>';
     });
     var html = '<div class="fertilizer-row border rounded p-3 mb-2" data-index="' + idx + '">' +
         '<div class="row g-2 align-items-end">' +
         '<div class="col-md-6">' +
         '<label class="form-label">Fertilizer</label>' +
-        '<select class="form-select fertilizer-select" name="fertilizer_id[]" required onchange="updateRowStock(this)">' + optionsHtml + '</select>' +
-        '<div class="stock-info form-text"></div>' +
+        '<select class="form-select fertilizer-select" name="fertilizer_id[]" required>' + optionsHtml + '</select>' +
         '</div>' +
         '<div class="col-md-4">' +
         '<label class="form-label">Quantity (Bags)</label>' +

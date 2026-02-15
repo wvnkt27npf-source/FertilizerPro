@@ -31,6 +31,8 @@
         <a href="<?php echo tokenUrl('/admin/users.php'); ?>" class="sidebar-link <?php echo $currentPage === 'users.php' ? 'active' : ''; ?>"><i class="bi bi-people-fill"></i> Users</a>
         <a href="<?php echo tokenUrl('/admin/inquiries.php'); ?>" class="sidebar-link <?php echo $currentPage === 'inquiries.php' ? 'active' : ''; ?>"><i class="bi bi-envelope-fill"></i> Inquiries</a>
 
+        <a href="<?php echo tokenUrl('/admin/manufacturing.php'); ?>" class="sidebar-link <?php echo $currentPage === 'manufacturing.php' ? 'active' : ''; ?>"><i class="bi bi-gear-wide-connected"></i> Manufacturing</a>
+
         <div class="sidebar-section-label">Analytics</div>
         <a href="<?php echo tokenUrl('/admin/reports.php'); ?>" class="sidebar-link <?php echo $currentPage === 'reports.php' ? 'active' : ''; ?>"><i class="bi bi-bar-chart-fill"></i> Reports</a>
         <a href="<?php echo tokenUrl('/admin/settings.php'); ?>" class="sidebar-link <?php echo $currentPage === 'settings.php' ? 'active' : ''; ?>"><i class="bi bi-gear-fill"></i> Settings</a>
@@ -46,6 +48,10 @@
         <div class="sidebar-section-label">Menu</div>
         <a href="<?php echo tokenUrl('/dispatcher/dashboard.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dashboard.php' ? 'active' : ''; ?>"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
         <a href="<?php echo tokenUrl('/dispatcher/orders.php'); ?>" class="sidebar-link <?php echo $currentPage === 'orders.php' ? 'active' : ''; ?>"><i class="bi bi-truck"></i> Orders</a>
+
+        <div class="sidebar-section-label">Management</div>
+        <a href="<?php echo tokenUrl('/admin/bags.php'); ?>" class="sidebar-link <?php echo $currentPage === 'bags.php' ? 'active' : ''; ?>"><i class="bi bi-bag-fill"></i> Bags (Packing)</a>
+        <a href="<?php echo tokenUrl('/admin/manufacturing.php'); ?>" class="sidebar-link <?php echo $currentPage === 'manufacturing.php' ? 'active' : ''; ?>"><i class="bi bi-gear-wide-connected"></i> Manufacturing</a>
         <?php endif; ?>
     </div>
     <div class="sidebar-footer">

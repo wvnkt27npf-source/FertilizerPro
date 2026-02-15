@@ -7,3 +7,4 @@ dealer_id,dealer_name,location,city,state,contact_person,mobile,added_by,status
 6,Rajasthan Agri Hub,Kota,Kota,Rajasthan,Mahesh Gupta,9871234565,Admin,active
 7,Sunrise Fertilizers,Ajmer,Ajmer,Rajasthan,Vijay Saini,9871234566,Admin,active
 8,National Agro Store,Nagpur,Nagpur,Maharashtra,Rakesh Patil,9871234567,Admin,active
+9,new,"New Mandir Ke Pass Haled Bhilwara",Bhilwara,Rajasthan,"Rahul Jat",9351545935,"Rajesh Kumar",active
