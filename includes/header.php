@@ -23,9 +23,18 @@
                 <?php if ($session['role'] === 'admin'): ?>
                 <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/orders.php'); ?>"><i class="bi bi-cart-check"></i> Orders</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/tracking.php'); ?>"><i class="bi bi-geo-alt"></i> Live Tracking</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/inquiries.php'); ?>"><i class="bi bi-envelope"></i> Inquiries</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/tracking.php'); ?>"><i class="bi bi-geo-alt"></i> Tracking</a></li>
                 <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/inventory.php'); ?>"><i class="bi bi-box-seam"></i> Inventory</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/dealers.php'); ?>"><i class="bi bi-shop"></i> Dealers</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/users.php'); ?>"><i class="bi bi-people"></i> Users</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/reports.php'); ?>"><i class="bi bi-bar-chart"></i> Reports</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i> More</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="<?php echo tokenUrl('/admin/inquiries.php'); ?>"><i class="bi bi-envelope"></i> Inquiries</a></li>
+                        <li><a class="dropdown-item" href="<?php echo tokenUrl('/admin/settings.php'); ?>"><i class="bi bi-gear"></i> Settings</a></li>
+                    </ul>
+                </li>
                 <?php elseif ($session['role'] === 'employee'): ?>
                 <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/new_order.php'); ?>"><i class="bi bi-plus-circle"></i> New Order</a></li>

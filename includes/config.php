@@ -8,6 +8,7 @@ define('LOCATIONS_CSV', DATA_PATH . 'locations.csv');
 define('INQUIRIES_CSV', DATA_PATH . 'inquiries.csv');
 define('INVENTORY_CSV', DATA_PATH . 'inventory.csv');
 define('DEALERS_CSV', DATA_PATH . 'dealers.csv');
+define('SETTINGS_CSV', DATA_PATH . 'settings.csv');
 
 if (!is_dir(SESSIONS_PATH)) {
     mkdir(SESSIONS_PATH, 0700, true);

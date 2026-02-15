@@ -20,7 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $users = readCSV(USERS_CSV);
         $found = false;
         foreach ($users as $user) {
-            if ($user['username'] === $username && $user['password_hash'] === $password && $user['status'] === 'active') {
+            if ($user['username'] === $username && $user['password_hash'] === $password) {
+                if ($user['status'] === 'blocked') {
+                    $error = 'Your account has been blocked. Contact admin.';
+                    $found = true;
+                    break;
+                }
                 $token = createSession($user);
                 $found = true;
                 header('Location: /' . $user['role'] . '/dashboard.php?token=' . urlencode($token));

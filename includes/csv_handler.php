@@ -78,6 +78,24 @@ function updateCSVRow($filepath, $idField, $idValue, $updates) {
     return false;
 }
 
+function deleteCSVRow($filepath, $idField, $idValue) {
+    $rows = readCSV($filepath);
+    if (empty($rows)) return false;
+    $headers = array_keys($rows[0]);
+    $filtered = array_filter($rows, fn($row) => $row[$idField] != $idValue);
+    if (count($filtered) === count($rows)) return false;
+    if (empty($filtered)) {
+        $handle = fopen($filepath, 'w');
+        if ($handle === false) return false;
+        flock($handle, LOCK_EX);
+        fputcsv($handle, $headers);
+        flock($handle, LOCK_UN);
+        fclose($handle);
+        return true;
+    }
+    return writeCSV($filepath, array_values($filtered));
+}
+
 function updateOrAppendLocation($filepath, $employeeId, $data) {
     $rows = readCSV($filepath);
     $found = false;

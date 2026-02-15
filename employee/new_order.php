@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
+require_once __DIR__ . '/../includes/notifications.php';
 requireRole('employee');
 $session = getSession();
 
@@ -46,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id'])) {
                 'vehicle_no' => '', 'route' => '', 'notes' => $notes
             ];
             if (appendCSV(ORDERS_CSV, $order)) {
+                notifyNewOrder($nextId, $session['name'], $dealer['dealer_name'], $fertilizer['fertilizer_name'], $quantityMt ?: '0');
                 $success = 'Order #' . $nextId . ' placed successfully! Waiting for MD approval.';
             } else {
                 $error = 'Failed to place order. Please try again.';
