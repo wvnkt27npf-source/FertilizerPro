@@ -44,6 +44,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dispatch_order'])) {
     if (empty($driverName) || empty($vehicleNo) || empty($route)) {
         $error = 'Please fill in all dispatch details.';
     } else {
+        $totalBagsNeeded = 0;
+        $preCheckItems = getOrderItems($orderId, $allOrderItems);
+        foreach ($preCheckItems as $pci) {
+            $totalBagsNeeded += intval($pci['quantity_bags']);
+        }
+        $preCheckStock = readCSV(BAGS_STOCK_CSV);
+        $availableBags = !empty($preCheckStock) ? intval($preCheckStock[0]['current_stock']) : 0;
+        if ($availableBags <= 0) {
+            $error = 'Dispatch blocked! Bags (packing material) stock is 0. Please add bags inward before dispatching.';
+        } elseif ($totalBagsNeeded > $availableBags) {
+            $error = 'Dispatch blocked! This order needs ' . number_format($totalBagsNeeded) . ' bags but only ' . number_format($availableBags) . ' bags are available. Please add more bags stock.';
+        }
+    }
+
+    if (empty($error)) {
         $ordersBefore = readCSV(ORDERS_CSV);
         $targetOrder = null;
         foreach ($ordersBefore as $ob) {
