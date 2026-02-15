@@ -11,10 +11,8 @@ $pageTitle = 'Dealer Inquiries';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h4 class="fw-bold"><i class="bi bi-envelope"></i> Dealer Inquiries</h4>
-    </div>
+<div class="page-header">
+    <h4><i class="bi bi-envelope-fill" style="color:var(--primary);"></i> Dealer Inquiries</h4>
 </div>
 
 <div class="card">

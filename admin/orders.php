@@ -16,10 +16,8 @@ $pageTitle = 'Manage Orders';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-        <h4 class="fw-bold mb-0"><i class="bi bi-cart-check"></i> Order Management</h4>
-    </div>
+<div class="page-header">
+    <h4><i class="bi bi-cart-check-fill" style="color:var(--primary);"></i> Order Management</h4>
 </div>
 
 <div class="mb-3">

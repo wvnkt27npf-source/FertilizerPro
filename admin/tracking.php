@@ -8,13 +8,11 @@ $pageTitle = 'Live Tracking';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-        <h4 class="fw-bold mb-0"><i class="bi bi-geo-alt"></i> Live Employee Tracking</h4>
-        <button id="refreshBtn" class="btn btn-success" onclick="loadLocations()">
-            <i class="bi bi-arrow-clockwise"></i> Refresh
-        </button>
-    </div>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h4 class="mb-0"><i class="bi bi-geo-alt-fill" style="color:var(--primary);"></i> Live Employee Tracking</h4>
+    <button id="refreshBtn" class="btn btn-success" onclick="loadLocations()">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
 </div>
 
 <div class="row g-4">

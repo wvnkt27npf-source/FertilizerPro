@@ -46,13 +46,11 @@ $pageTitle = 'Inventory';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-        <h4 class="fw-bold mb-0"><i class="bi bi-box-seam"></i> Inventory Management</h4>
-        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFertilizerModal">
-            <i class="bi bi-plus-circle"></i> Add Fertilizer
-        </button>
-    </div>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h4 class="mb-0"><i class="bi bi-box-seam-fill" style="color:var(--primary);"></i> Inventory Management</h4>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addFertilizerModal">
+        <i class="bi bi-plus-circle-fill"></i> Add Fertilizer
+    </button>
 </div>
 
 <?php if ($msg): ?>

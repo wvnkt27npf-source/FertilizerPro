@@ -71,13 +71,11 @@ $pageTitle = 'User Management';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-        <h4 class="fw-bold mb-0"><i class="bi bi-people"></i> User Management</h4>
-        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addUserModal">
-            <i class="bi bi-person-plus"></i> Add User
-        </button>
-    </div>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h4 class="mb-0"><i class="bi bi-people-fill" style="color:var(--primary);"></i> User Management</h4>
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addUserModal">
+        <i class="bi bi-person-plus-fill"></i> Add User
+    </button>
 </div>
 
 <?php if ($msg): ?>

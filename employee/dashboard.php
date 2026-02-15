@@ -24,25 +24,26 @@ $pageTitle = 'Employee Dashboard';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h4 class="fw-bold"><i class="bi bi-speedometer2"></i> Employee Dashboard</h4>
-        <p class="text-muted">Welcome, <?php echo htmlspecialchars($session['name']); ?></p>
-    </div>
+<div class="page-header">
+    <h4><i class="bi bi-grid-1x2-fill" style="color:var(--primary);"></i> Dashboard</h4>
+    <p>Welcome, <?php echo htmlspecialchars($session['name']); ?></p>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="card">
             <div class="card-body text-center py-4">
-                <h6 class="text-muted mb-3">Duty Status</h6>
+                <div style="width:48px; height:48px; border-radius:50%; background:<?php echo $dutyStatus === 'on' ? '#d1fae5' : '#f3f4f6'; ?>; display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">
+                    <i class="bi bi-geo-alt-fill" style="font-size:1.3rem; color:<?php echo $dutyStatus === 'on' ? '#059669' : '#9ca3af'; ?>;"></i>
+                </div>
+                <h6 class="text-muted mb-3" style="font-size:0.82rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:600;">Duty Status</h6>
                 <button id="dutyBtn" class="duty-toggle-btn <?php echo $dutyStatus === 'on' ? 'duty-on' : 'duty-off'; ?>" onclick="toggleDuty()">
                     <i class="bi bi-<?php echo $dutyStatus === 'on' ? 'stop-circle' : 'play-circle'; ?>" id="dutyIcon"></i>
                     <span id="dutyText"><?php echo $dutyStatus === 'on' ? 'Stop Duty' : 'Start Duty'; ?></span>
                 </button>
-                <p class="mt-2 mb-0" id="locationStatus">
+                <p class="mt-3 mb-0" id="locationStatus">
                     <?php if ($dutyStatus === 'on'): ?>
-                    <small class="text-success"><i class="bi bi-geo-alt-fill"></i> Location tracking active</small>
+                    <small style="color:var(--primary); font-weight:500;"><i class="bi bi-broadcast"></i> Location tracking active</small>
                     <?php else: ?>
                     <small class="text-muted"><i class="bi bi-geo-alt"></i> Location tracking off</small>
                     <?php endif; ?>
@@ -53,25 +54,25 @@ include __DIR__ . '/../includes/header.php';
     <div class="col-md-8">
         <div class="row g-3">
             <div class="col-4">
-                <div class="card stat-card">
+                <div class="stat-card border-warning">
                     <div class="card-body text-center">
-                        <div class="stat-value text-warning"><?php echo $pendingCount; ?></div>
+                        <div class="stat-value" style="color:#d97706;"><?php echo $pendingCount; ?></div>
                         <div class="stat-label">Pending</div>
                     </div>
                 </div>
             </div>
             <div class="col-4">
-                <div class="card stat-card">
+                <div class="stat-card border-success">
                     <div class="card-body text-center">
-                        <div class="stat-value text-success"><?php echo $approvedCount; ?></div>
+                        <div class="stat-value" style="color:var(--primary);"><?php echo $approvedCount; ?></div>
                         <div class="stat-label">Approved</div>
                     </div>
                 </div>
             </div>
             <div class="col-4">
-                <div class="card stat-card">
+                <div class="stat-card border-primary">
                     <div class="card-body text-center">
-                        <div class="stat-value text-primary"><?php echo $dispatchedCount; ?></div>
+                        <div class="stat-value" style="color:#3b82f6;"><?php echo $dispatchedCount; ?></div>
                         <div class="stat-label">Dispatched</div>
                     </div>
                 </div>
@@ -79,15 +80,15 @@ include __DIR__ . '/../includes/header.php';
         </div>
         <div class="mt-3">
             <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="btn btn-success btn-lg w-100">
-                <i class="bi bi-plus-circle"></i> Place New Order
+                <i class="bi bi-plus-circle-fill"></i> Place New Order
             </a>
         </div>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0"><i class="bi bi-list-check"></i> Recent Orders</h5>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="bi bi-list-check" style="color:var(--primary);"></i> Recent Orders</h6>
         <a href="<?php echo tokenUrl('/employee/my_orders.php'); ?>" class="btn btn-sm btn-outline-success">View All</a>
     </div>
     <div class="card-body p-0">
@@ -99,27 +100,26 @@ include __DIR__ . '/../includes/header.php';
                     $recentOrders = array_slice(array_reverse(array_values($myOrders)), 0, 5);
                     foreach ($recentOrders as $order): ?>
                     <tr>
-                        <td>#<?php echo $order['order_id']; ?></td>
+                        <td><span class="fw-600">#<?php echo $order['order_id']; ?></span></td>
                         <td><?php echo htmlspecialchars($order['dealer_name']); ?></td>
                         <td><?php echo htmlspecialchars($order['fertilizer_type']); ?></td>
                         <td><?php echo $order['quantity_mt']; ?> MT</td>
                         <td><span class="status-badge status-<?php echo strtolower($order['status']); ?>"><?php echo $order['status']; ?></span></td>
                         <td>
                             <?php if ($order['status'] === 'Dispatched' && !empty($order['driver_name'])): ?>
-                            <small>
+                            <small style="font-size:0.78rem;">
                                 <i class="bi bi-truck"></i> <?php echo htmlspecialchars($order['driver_name']); ?><br>
                                 <i class="bi bi-telephone"></i> <?php echo htmlspecialchars($order['driver_mobile']); ?><br>
-                                <i class="bi bi-car-front"></i> <?php echo htmlspecialchars($order['vehicle_no']); ?><br>
-                                <i class="bi bi-signpost-2"></i> <?php echo htmlspecialchars($order['route']); ?>
+                                <i class="bi bi-car-front"></i> <?php echo htmlspecialchars($order['vehicle_no']); ?>
                             </small>
                             <?php else: ?>
-                            -
+                            <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($recentOrders)): ?>
-                    <tr><td colspan="6" class="text-center text-muted py-3">No orders yet</td></tr>
+                    <tr><td colspan="6" class="text-center py-4"><div class="empty-state"><i class="bi bi-inbox" style="font-size:1.5rem;"></i><br><span class="text-muted">No orders yet</span></div></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
@@ -188,7 +188,7 @@ function updateDutyUI(isOn) {
     if (isOn) {
         btn.classList.remove('duty-off'); btn.classList.add('duty-on');
         icon.className = 'bi bi-stop-circle'; text.textContent = 'Stop Duty';
-        status.innerHTML = '<small class="text-success"><i class="bi bi-geo-alt-fill"></i> Location tracking active</small>';
+        status.innerHTML = '<small style="color:var(--primary); font-weight:500;"><i class="bi bi-broadcast"></i> Location tracking active</small>';
     } else {
         btn.classList.remove('duty-on'); btn.classList.add('duty-off');
         icon.className = 'bi bi-play-circle'; text.textContent = 'Start Duty';

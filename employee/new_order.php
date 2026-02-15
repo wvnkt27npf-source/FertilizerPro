@@ -60,10 +60,8 @@ $pageTitle = 'New Order';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h4 class="fw-bold"><i class="bi bi-plus-circle"></i> Place New Order</h4>
-    </div>
+<div class="page-header">
+    <h4><i class="bi bi-plus-circle-fill" style="color:var(--primary);"></i> Place New Order</h4>
 </div>
 
 <div class="row justify-content-center">

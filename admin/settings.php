@@ -83,10 +83,8 @@ $pageTitle = 'Settings';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h4 class="fw-bold"><i class="bi bi-gear"></i> Settings</h4>
-    </div>
+<div class="page-header">
+    <h4><i class="bi bi-gear-fill" style="color:var(--primary);"></i> Settings</h4>
 </div>
 
 <?php if ($msg): ?>

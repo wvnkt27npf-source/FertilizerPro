@@ -50,10 +50,8 @@ $pageTitle = 'Reports';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12">
-        <h4 class="fw-bold"><i class="bi bi-bar-chart"></i> Reports & Analytics</h4>
-    </div>
+<div class="page-header">
+    <h4><i class="bi bi-bar-chart-fill" style="color:var(--primary);"></i> Reports & Analytics</h4>
 </div>
 
 <div class="row g-3 mb-4">

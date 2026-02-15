@@ -57,8 +57,8 @@ $pageTitle = 'Dispatch Orders';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12"><h4 class="fw-bold"><i class="bi bi-truck"></i> Order Dispatch</h4></div>
+<div class="page-header">
+    <h4><i class="bi bi-truck" style="color:var(--primary);"></i> Order Dispatch</h4>
 </div>
 
 <?php if ($success): ?>

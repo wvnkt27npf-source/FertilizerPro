@@ -9,51 +9,63 @@
     <link href="/assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-<?php $session = getSession(); if ($session): $t = getToken(); ?>
-<nav class="navbar navbar-expand-lg navbar-dark bg-success">
-    <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="<?php echo tokenUrl('/' . $session['role'] . '/dashboard.php'); ?>">
-            <i class="bi bi-flower1"></i> FertilizerPro
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-                <?php if ($session['role'] === 'admin'): ?>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/orders.php'); ?>"><i class="bi bi-cart-check"></i> Orders</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/tracking.php'); ?>"><i class="bi bi-geo-alt"></i> Tracking</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/inventory.php'); ?>"><i class="bi bi-box-seam"></i> Inventory</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/dealers.php'); ?>"><i class="bi bi-shop"></i> Dealers</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/users.php'); ?>"><i class="bi bi-people"></i> Users</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/reports.php'); ?>"><i class="bi bi-bar-chart"></i> Reports</a></li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i> More</a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="<?php echo tokenUrl('/admin/inquiries.php'); ?>"><i class="bi bi-envelope"></i> Inquiries</a></li>
-                        <li><a class="dropdown-item" href="<?php echo tokenUrl('/admin/settings.php'); ?>"><i class="bi bi-gear"></i> Settings</a></li>
-                    </ul>
-                </li>
-                <?php elseif ($session['role'] === 'employee'): ?>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/new_order.php'); ?>"><i class="bi bi-plus-circle"></i> New Order</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/my_orders.php'); ?>"><i class="bi bi-list-check"></i> My Orders</a></li>
-                <?php elseif ($session['role'] === 'dispatcher'): ?>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/dispatcher/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/dispatcher/orders.php'); ?>"><i class="bi bi-truck"></i> Orders</a></li>
-                <?php endif; ?>
-            </ul>
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <span class="nav-link text-light"><i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($session['name']); ?> (<?php echo ucfirst($session['role']); ?>)</span>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="<?php echo tokenUrl('/logout.php'); ?>"><i class="bi bi-box-arrow-right"></i> Logout</a>
-                </li>
-            </ul>
+<?php $session = getSession(); if ($session): $t = getToken(); $currentPage = basename($_SERVER['PHP_SELF']); $initials = strtoupper(substr($session['name'], 0, 1)); ?>
+
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-icon"><i class="bi bi-flower1"></i></div>
+        <div class="sidebar-brand-text">FertilizerPro<small>Management System</small></div>
+    </div>
+    <div class="sidebar-nav">
+        <?php if ($session['role'] === 'admin'): ?>
+        <div class="sidebar-section-label">Main</div>
+        <a href="<?php echo tokenUrl('/admin/dashboard.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dashboard.php' ? 'active' : ''; ?>"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="<?php echo tokenUrl('/admin/orders.php'); ?>" class="sidebar-link <?php echo $currentPage === 'orders.php' ? 'active' : ''; ?>"><i class="bi bi-cart-check-fill"></i> Orders</a>
+        <a href="<?php echo tokenUrl('/admin/tracking.php'); ?>" class="sidebar-link <?php echo $currentPage === 'tracking.php' ? 'active' : ''; ?>"><i class="bi bi-geo-alt-fill"></i> Live Tracking</a>
+
+        <div class="sidebar-section-label">Management</div>
+        <a href="<?php echo tokenUrl('/admin/inventory.php'); ?>" class="sidebar-link <?php echo $currentPage === 'inventory.php' ? 'active' : ''; ?>"><i class="bi bi-box-seam-fill"></i> Inventory</a>
+        <a href="<?php echo tokenUrl('/admin/dealers.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dealers.php' ? 'active' : ''; ?>"><i class="bi bi-shop"></i> Dealers</a>
+        <a href="<?php echo tokenUrl('/admin/users.php'); ?>" class="sidebar-link <?php echo $currentPage === 'users.php' ? 'active' : ''; ?>"><i class="bi bi-people-fill"></i> Users</a>
+        <a href="<?php echo tokenUrl('/admin/inquiries.php'); ?>" class="sidebar-link <?php echo $currentPage === 'inquiries.php' ? 'active' : ''; ?>"><i class="bi bi-envelope-fill"></i> Inquiries</a>
+
+        <div class="sidebar-section-label">Analytics</div>
+        <a href="<?php echo tokenUrl('/admin/reports.php'); ?>" class="sidebar-link <?php echo $currentPage === 'reports.php' ? 'active' : ''; ?>"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+        <a href="<?php echo tokenUrl('/admin/settings.php'); ?>" class="sidebar-link <?php echo $currentPage === 'settings.php' ? 'active' : ''; ?>"><i class="bi bi-gear-fill"></i> Settings</a>
+
+        <?php elseif ($session['role'] === 'employee'): ?>
+        <div class="sidebar-section-label">Menu</div>
+        <a href="<?php echo tokenUrl('/employee/dashboard.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dashboard.php' ? 'active' : ''; ?>"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="sidebar-link <?php echo $currentPage === 'new_order.php' ? 'active' : ''; ?>"><i class="bi bi-plus-circle-fill"></i> New Order</a>
+        <a href="<?php echo tokenUrl('/employee/my_orders.php'); ?>" class="sidebar-link <?php echo $currentPage === 'my_orders.php' ? 'active' : ''; ?>"><i class="bi bi-list-check"></i> My Orders</a>
+
+        <?php elseif ($session['role'] === 'dispatcher'): ?>
+        <div class="sidebar-section-label">Menu</div>
+        <a href="<?php echo tokenUrl('/dispatcher/dashboard.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dashboard.php' ? 'active' : ''; ?>"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="<?php echo tokenUrl('/dispatcher/orders.php'); ?>" class="sidebar-link <?php echo $currentPage === 'orders.php' ? 'active' : ''; ?>"><i class="bi bi-truck"></i> Orders</a>
+        <?php endif; ?>
+    </div>
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar"><?php echo $initials; ?></div>
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-name"><?php echo htmlspecialchars($session['name']); ?></div>
+                <div class="sidebar-user-role"><?php echo ucfirst($session['role']); ?></div>
+            </div>
+            <a href="<?php echo tokenUrl('/logout.php'); ?>" class="sidebar-logout" title="Logout"><i class="bi bi-box-arrow-right"></i></a>
         </div>
     </div>
-</nav>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="mobile-topbar">
+    <div class="topbar-brand"><i class="bi bi-flower1"></i> FertilizerPro</div>
+    <button class="hamburger-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+</div>
+
+<div class="main-content" id="mainContent">
 <?php endif; ?>
-<div class="<?php echo $session ? 'container-fluid mt-3' : ''; ?>">
+<?php if (!$session): ?>
+<div>
+<?php endif; ?>

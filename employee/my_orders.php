@@ -12,11 +12,9 @@ $pageTitle = 'My Orders';
 include __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-        <h4 class="fw-bold mb-0"><i class="bi bi-list-check"></i> My Orders</h4>
-        <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="btn btn-success"><i class="bi bi-plus-circle"></i> New Order</a>
-    </div>
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h4 class="mb-0"><i class="bi bi-list-check" style="color:var(--primary);"></i> My Orders</h4>
+    <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="btn btn-success"><i class="bi bi-plus-circle-fill"></i> New Order</a>
 </div>
 
 <div class="card">
