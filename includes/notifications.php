@@ -123,6 +123,15 @@ function notifyDispatchGroup($orderId, $dealerName, $driverName, $vehicleNo, $ro
     return sendGroupNotification($groupId, $message);
 }
 
+function notifyLowBagsStock($currentStock, $threshold) {
+    $message = "⚠️ *Low Bags Stock Alert - FertilizerPro*\n\n";
+    $message .= "📦 Current Bags Stock: " . number_format($currentStock) . "\n";
+    $message .= "🔴 Threshold: " . number_format($threshold) . "\n";
+    $message .= "⏰ Time: " . date('d M Y, h:i A') . "\n\n";
+    $message .= "Please arrange immediate procurement of packing bags.";
+    return sendWhatsAppNotification($message);
+}
+
 function notifyNewOrder($orderId, $employeeName, $dealerName, $items) {
     $message = "🔔 *New Order Alert - FertilizerPro*\n\n";
     $message .= "📋 Order #$orderId\n";

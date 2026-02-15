@@ -23,6 +23,7 @@ A web-based management system for a fertilizer company using CSV files as a data
 │   ├── tracking.php       # Live employee tracking map + travel history
 │   ├── inquiries.php      # Dealer inquiry management
 │   ├── inventory.php      # Inventory management (Bags only, price per bag)
+│   ├── bags.php           # Bags (packing material) inward/stock management
 │   ├── settings.php       # UltraMsg API + WhatsApp Group settings
 │   ├── users.php          # User management (add/block/unblock/delete)
 │   ├── reports.php        # Advanced reports with filters & analytics
@@ -59,6 +60,8 @@ A web-based management system for a fertilizer company using CSV files as a data
 │   ├── inventory.csv      # Bags + price per bag (no MT)
 │   ├── dealers.csv
 │   ├── dealer_requests.csv # Employee dealer requests
+│   ├── bags_stock.csv     # Bags packing material current stock & threshold
+│   ├── bags_inward.csv    # Bags inward history entries
 │   ├── settings.csv       # App settings (WhatsApp API + groups)
 │   └── .htaccess          # Prevents direct web access to data
 └── replit.md
@@ -74,6 +77,8 @@ A web-based management system for a fertilizer company using CSV files as a data
 - **inventory.csv**: fertilizer_id, fertilizer_name, stock_bags, price_per_bag, last_updated
 - **dealers.csv**: dealer_id, dealer_name, location, contact_person, mobile, status
 - **dealer_requests.csv**: request_id, employee_id, employee_name, dealer_name, location, contact_person, mobile, status, created_at, approved_at
+- **bags_stock.csv**: id, current_stock, low_stock_threshold, last_updated
+- **bags_inward.csv**: entry_id, quantity, supplier, date, notes, added_by, created_at
 - **settings.csv**: setting_key, setting_value (UltraMsg config + WhatsApp group IDs)
 
 ### Login Credentials
@@ -94,8 +99,10 @@ A web-based management system for a fertilizer company using CSV files as a data
 10. **Inventory management**: Bags only, price per bag
 11. **Animated landing page**: Floating circles, waves, glowing effects, counter animation, fade-in scroll
 12. **Dealer inquiry**: Public form saves leads to CSV with group notification
+13. **Bags (Packing) Management**: Inward tracking with date/supplier, auto-deduction on dispatch, low stock WhatsApp alert to Admin/MD
 
 ## Recent Changes
+- 2026-02-15: Added Bags (Packing Material) management with inward tracking, auto-deduction on dispatch, low stock WhatsApp alerts
 - 2026-02-15: Major feature update - multi-item orders, dealer requests, bhada, WhatsApp groups, advanced reports, tracking history, animated landing page
 - 2026-02-15: Removed all Metric Tons references - system uses only Bags
 - 2026-02-15: Initial project creation with all MVP features

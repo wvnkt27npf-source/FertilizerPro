@@ -25,6 +25,7 @@
 
         <div class="sidebar-section-label">Management</div>
         <a href="<?php echo tokenUrl('/admin/inventory.php'); ?>" class="sidebar-link <?php echo $currentPage === 'inventory.php' ? 'active' : ''; ?>"><i class="bi bi-box-seam-fill"></i> Inventory</a>
+        <a href="<?php echo tokenUrl('/admin/bags.php'); ?>" class="sidebar-link <?php echo $currentPage === 'bags.php' ? 'active' : ''; ?>"><i class="bi bi-bag-fill"></i> Bags (Packing)</a>
         <a href="<?php echo tokenUrl('/admin/dealers.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dealers.php' ? 'active' : ''; ?>"><i class="bi bi-shop"></i> Dealers</a>
         <a href="<?php echo tokenUrl('/admin/dealer_requests.php'); ?>" class="sidebar-link <?php echo $currentPage === 'dealer_requests.php' ? 'active' : ''; ?>"><i class="bi bi-shop-window"></i> Dealer Requests</a>
         <a href="<?php echo tokenUrl('/admin/users.php'); ?>" class="sidebar-link <?php echo $currentPage === 'users.php' ? 'active' : ''; ?>"><i class="bi bi-people-fill"></i> Users</a>

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
+require_once __DIR__ . '/../includes/notifications.php';
 requireRole('dispatcher');
 $session = getSession();
 
@@ -71,6 +72,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dispatch_order'])) {
             $dispatchedOrderDetails['freight_cost'] = $freightCost;
             $dispatchedOrderDetails['dispatched_at'] = date('Y-m-d H:i:s');
             $dispatchedOrderDetails['status'] = 'Dispatched';
+
+            $totalBagsUsed = 0;
+            $dispItems = getOrderItems($orderId, $allOrderItems);
+            foreach ($dispItems as $di) {
+                $totalBagsUsed += intval($di['quantity_bags']);
+            }
+            if ($totalBagsUsed > 0) {
+                $bagsStockRows = readCSV(BAGS_STOCK_CSV);
+                if (!empty($bagsStockRows)) {
+                    $currentBags = intval($bagsStockRows[0]['current_stock']);
+                    $newBags = max(0, $currentBags - $totalBagsUsed);
+                    $bagsThreshold = intval($bagsStockRows[0]['low_stock_threshold']);
+                    updateCSVRow(BAGS_STOCK_CSV, 'id', '1', [
+                        'current_stock' => $newBags,
+                        'last_updated' => date('Y-m-d H:i:s')
+                    ]);
+                    if ($bagsThreshold > 0 && $newBags <= $bagsThreshold) {
+                        notifyLowBagsStock($newBags, $bagsThreshold);
+                    }
+                }
+            }
+
+            notifyDispatchGroup($orderId, $targetOrder['dealer_name'], $driverName, $vehicleNo, $route);
         } elseif (!$updated) {
             $error = 'Failed to update order. Please try again.';
         }
