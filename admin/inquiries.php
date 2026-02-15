@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('admin');
+$session = getSession();
 
 $inquiries = readCSV(INQUIRIES_CSV);
 $inquiries = array_reverse($inquiries);
@@ -38,7 +39,8 @@ include __DIR__ . '/../includes/header.php';
                         <td><span class="status-badge status-<?php echo $inq['status'] === 'new' ? 'pending' : 'approved'; ?>"><?php echo ucfirst($inq['status']); ?></span></td>
                         <td>
                             <?php if ($inq['status'] === 'new'): ?>
-                            <form method="POST" action="/api/inquiries.php" style="display:inline">
+                            <form method="POST" action="<?php echo tokenUrl('/api/inquiries.php'); ?>" style="display:inline">
+                                <?php echo tokenInput(); ?>
                                 <input type="hidden" name="action" value="contacted">
                                 <input type="hidden" name="inquiry_id" value="<?php echo $inq['inquiry_id']; ?>">
                                 <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check"></i> Mark Contacted</button>

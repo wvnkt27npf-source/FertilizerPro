@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('employee');
+$session = getSession();
 
 $dealers = readCSV(DEALERS_CSV);
 $inventory = readCSV(INVENTORY_CSV);
@@ -9,7 +10,7 @@ $inventory = readCSV(INVENTORY_CSV);
 $success = '';
 $error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dealer_id'])) {
     $dealerId = $_POST['dealer_id'] ?? '';
     $fertilizerId = $_POST['fertilizer_id'] ?? '';
     $quantityMt = $_POST['quantity_mt'] ?? '';
@@ -20,13 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Please fill in all required fields.';
     } else {
         $dealer = null;
-        foreach ($dealers as $d) {
-            if ($d['dealer_id'] == $dealerId) { $dealer = $d; break; }
-        }
+        foreach ($dealers as $d) { if ($d['dealer_id'] == $dealerId) { $dealer = $d; break; } }
         $fertilizer = null;
-        foreach ($inventory as $f) {
-            if ($f['fertilizer_id'] == $fertilizerId) { $fertilizer = $f; break; }
-        }
+        foreach ($inventory as $f) { if ($f['fertilizer_id'] == $fertilizerId) { $fertilizer = $f; break; } }
 
         if (!$dealer || !$fertilizer) {
             $error = 'Invalid dealer or fertilizer selection.';
@@ -34,8 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $nextId = getNextId(ORDERS_CSV, 'order_id');
             $order = [
                 'order_id' => $nextId,
-                'employee_id' => $_SESSION['user_id'],
-                'employee_name' => $_SESSION['name'],
+                'employee_id' => $session['user_id'],
+                'employee_name' => $session['name'],
                 'dealer_name' => $dealer['dealer_name'],
                 'dealer_location' => $dealer['location'],
                 'fertilizer_type' => $fertilizer['fertilizer_name'],
@@ -44,15 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'unit' => 'MT',
                 'status' => 'Pending',
                 'created_at' => date('Y-m-d H:i:s'),
-                'approved_at' => '',
-                'dispatched_at' => '',
-                'driver_name' => '',
-                'driver_mobile' => '',
-                'vehicle_no' => '',
-                'route' => '',
-                'notes' => $notes
+                'approved_at' => '', 'dispatched_at' => '',
+                'driver_name' => '', 'driver_mobile' => '',
+                'vehicle_no' => '', 'route' => '', 'notes' => $notes
             ];
-
             if (appendCSV(ORDERS_CSV, $order)) {
                 $success = 'Order #' . $nextId . ' placed successfully! Waiting for MD approval.';
             } else {
@@ -84,6 +76,7 @@ include __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
 
                 <form method="POST">
+                    <?php echo tokenInput(); ?>
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Select Dealer *</label>
                         <select class="form-select" name="dealer_id" required>
@@ -95,7 +88,6 @@ include __DIR__ . '/../includes/header.php';
                             <?php endforeach; ?>
                         </select>
                     </div>
-
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Select Fertilizer *</label>
                         <select class="form-select" name="fertilizer_id" required id="fertilizerSelect" onchange="updateStock()">
@@ -108,7 +100,6 @@ include __DIR__ . '/../includes/header.php';
                         </select>
                         <div id="stockInfo" class="form-text"></div>
                     </div>
-
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Quantity (Metric Tons)</label>
@@ -119,12 +110,10 @@ include __DIR__ . '/../includes/header.php';
                             <input type="number" class="form-control" name="quantity_bags" min="0">
                         </div>
                     </div>
-
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Notes</label>
                         <textarea class="form-control" name="notes" rows="2" placeholder="Any special instructions..."></textarea>
                     </div>
-
                     <button type="submit" class="btn btn-success btn-lg w-100">
                         <i class="bi bi-send"></i> Submit Order
                     </button>
@@ -142,11 +131,9 @@ function updateStock() {
     let opt = sel.options[sel.selectedIndex];
     let info = document.getElementById('stockInfo');
     if (opt.value) {
-        info.innerHTML = `Available: ${opt.dataset.stockMt} MT / ${opt.dataset.stockBags} Bags`;
+        info.innerHTML = 'Available: ' + opt.dataset.stockMt + ' MT / ' + opt.dataset.stockBags + ' Bags';
         info.className = 'form-text text-success';
-    } else {
-        info.innerHTML = '';
-    }
+    } else { info.innerHTML = ''; }
 }
 </script>
 SCRIPT;

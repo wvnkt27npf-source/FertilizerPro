@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('admin');
+$session = getSession();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_stock'])) {
     $fertilizerId = $_POST['fertilizer_id'];
@@ -12,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_stock'])) {
         'stock_bags' => $newStockBags,
         'last_updated' => date('Y-m-d')
     ]);
-    header('Location: /admin/inventory.php?updated=1');
+    header('Location: ' . tokenUrl('/admin/inventory.php?updated=1'));
     exit;
 }
 
@@ -43,6 +44,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
             <div class="card-body">
                 <form method="POST">
+                    <?php echo tokenInput(); ?>
                     <input type="hidden" name="update_stock" value="1">
                     <input type="hidden" name="fertilizer_id" value="<?php echo $item['fertilizer_id']; ?>">
                     <div class="mb-2">

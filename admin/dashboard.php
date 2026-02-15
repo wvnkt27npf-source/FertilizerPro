@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('admin');
+$session = getSession();
 
 $orders = readCSV(ORDERS_CSV);
 $locations = readCSV(LOCATIONS_CSV);
@@ -21,7 +22,7 @@ include __DIR__ . '/../includes/header.php';
 <div class="row mb-4">
     <div class="col-12">
         <h4 class="fw-bold"><i class="bi bi-speedometer2"></i> Admin Dashboard</h4>
-        <p class="text-muted">Welcome back, <?php echo htmlspecialchars($_SESSION['name']); ?></p>
+        <p class="text-muted">Welcome back, <?php echo htmlspecialchars($session['name']); ?></p>
     </div>
 </div>
 
@@ -85,7 +86,7 @@ include __DIR__ . '/../includes/header.php';
         <div class="card">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="bi bi-cart-check"></i> Recent Pending Orders</h5>
-                <a href="/admin/orders.php" class="btn btn-sm btn-outline-success">View All</a>
+                <a href="<?php echo tokenUrl('/admin/orders.php'); ?>" class="btn btn-sm btn-outline-success">View All</a>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -105,12 +106,14 @@ include __DIR__ . '/../includes/header.php';
                                 <td><?php echo $order['quantity_mt']; ?> MT</td>
                                 <td><?php echo date('d M', strtotime($order['created_at'])); ?></td>
                                 <td>
-                                    <form method="POST" action="/api/orders.php" style="display:inline">
+                                    <form method="POST" action="<?php echo tokenUrl('/api/orders.php'); ?>" style="display:inline">
+                                        <?php echo tokenInput(); ?>
                                         <input type="hidden" name="action" value="approve">
                                         <input type="hidden" name="order_id" value="<?php echo $order['order_id']; ?>">
                                         <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check"></i></button>
                                     </form>
-                                    <form method="POST" action="/api/orders.php" style="display:inline">
+                                    <form method="POST" action="<?php echo tokenUrl('/api/orders.php'); ?>" style="display:inline">
+                                        <?php echo tokenInput(); ?>
                                         <input type="hidden" name="action" value="reject">
                                         <input type="hidden" name="order_id" value="<?php echo $order['order_id']; ?>">
                                         <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-x"></i></button>
@@ -148,7 +151,7 @@ include __DIR__ . '/../includes/header.php';
                 </ul>
             </div>
             <div class="card-footer bg-white text-center">
-                <a href="/admin/inquiries.php" class="btn btn-sm btn-outline-success">View All Inquiries</a>
+                <a href="<?php echo tokenUrl('/admin/inquiries.php'); ?>" class="btn btn-sm btn-outline-success">View All Inquiries</a>
             </div>
         </div>
         <div class="card">
@@ -166,7 +169,7 @@ include __DIR__ . '/../includes/header.php';
                 </ul>
             </div>
             <div class="card-footer bg-white text-center">
-                <a href="/admin/inventory.php" class="btn btn-sm btn-outline-success">Manage Inventory</a>
+                <a href="<?php echo tokenUrl('/admin/inventory.php'); ?>" class="btn btn-sm btn-outline-success">Manage Inventory</a>
             </div>
         </div>
     </div>

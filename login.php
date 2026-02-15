@@ -3,7 +3,8 @@ require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/csv_handler.php';
 
 if (isLoggedIn()) {
-    header('Location: /' . $_SESSION['role'] . '/dashboard.php');
+    $session = getSession();
+    header('Location: /' . $session['role'] . '/dashboard.php?token=' . urlencode(getToken()));
     exit;
 }
 
@@ -20,13 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $found = false;
         foreach ($users as $user) {
             if ($user['username'] === $username && $user['password_hash'] === $password && $user['status'] === 'active') {
-                $_SESSION['user_id'] = $user['user_id'];
-                $_SESSION['username'] = $user['username'];
-                $_SESSION['role'] = $user['role'];
-                $_SESSION['name'] = $user['name'];
-                $_SESSION['mobile'] = $user['mobile'];
+                $token = createSession($user);
                 $found = true;
-                header('Location: /' . $user['role'] . '/dashboard.php');
+                header('Location: /' . $user['role'] . '/dashboard.php?token=' . urlencode($token));
                 exit;
             }
         }
@@ -35,8 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-
-$pageTitle = 'Login';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -62,19 +57,19 @@ $pageTitle = 'Login';
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
                 <?php endif; ?>
-                <form method="POST" action="">
+                <form method="POST" action="/login.php">
                     <div class="mb-3">
                         <label for="username" class="form-label fw-semibold">Username</label>
                         <div class="input-group">
                             <span class="input-group-text bg-success text-white"><i class="bi bi-person"></i></span>
-                            <input type="text" class="form-control" id="username" name="username" required autofocus>
+                            <input type="text" class="form-control" id="username" name="username" required autofocus autocomplete="username">
                         </div>
                     </div>
                     <div class="mb-4">
                         <label for="password" class="form-label fw-semibold">Password</label>
                         <div class="input-group">
                             <span class="input-group-text bg-success text-white"><i class="bi bi-lock"></i></span>
-                            <input type="password" class="form-control" id="password" name="password" required>
+                            <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password">
                         </div>
                     </div>
                     <button type="submit" class="btn btn-success w-100 py-2 fw-semibold">

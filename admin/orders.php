@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('admin');
+$session = getSession();
 
 $orders = readCSV(ORDERS_CSV);
 $orders = array_reverse($orders);
@@ -23,10 +24,10 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="mb-3">
     <div class="btn-group" role="group">
-        <a href="?status=all" class="btn btn-<?php echo $statusFilter === 'all' ? 'success' : 'outline-success'; ?>">All</a>
-        <a href="?status=Pending" class="btn btn-<?php echo $statusFilter === 'Pending' ? 'warning' : 'outline-warning'; ?>">Pending</a>
-        <a href="?status=Approved" class="btn btn-<?php echo $statusFilter === 'Approved' ? 'success' : 'outline-success'; ?>">Approved</a>
-        <a href="?status=Dispatched" class="btn btn-<?php echo $statusFilter === 'Dispatched' ? 'primary' : 'outline-primary'; ?>">Dispatched</a>
+        <a href="<?php echo tokenUrl('/admin/orders.php?status=all'); ?>" class="btn btn-<?php echo $statusFilter === 'all' ? 'success' : 'outline-success'; ?>">All</a>
+        <a href="<?php echo tokenUrl('/admin/orders.php?status=Pending'); ?>" class="btn btn-<?php echo $statusFilter === 'Pending' ? 'warning' : 'outline-warning'; ?>">Pending</a>
+        <a href="<?php echo tokenUrl('/admin/orders.php?status=Approved'); ?>" class="btn btn-<?php echo $statusFilter === 'Approved' ? 'success' : 'outline-success'; ?>">Approved</a>
+        <a href="<?php echo tokenUrl('/admin/orders.php?status=Dispatched'); ?>" class="btn btn-<?php echo $statusFilter === 'Dispatched' ? 'primary' : 'outline-primary'; ?>">Dispatched</a>
     </div>
 </div>
 
@@ -55,16 +56,18 @@ include __DIR__ . '/../includes/header.php';
                         <td><?php echo date('d M Y', strtotime($order['created_at'])); ?></td>
                         <td>
                             <?php if ($order['status'] === 'Pending'): ?>
-                            <form method="POST" action="/api/orders.php" style="display:inline">
+                            <form method="POST" action="<?php echo tokenUrl('/api/orders.php'); ?>" style="display:inline">
+                                <?php echo tokenInput(); ?>
                                 <input type="hidden" name="action" value="approve">
                                 <input type="hidden" name="order_id" value="<?php echo $order['order_id']; ?>">
-                                <input type="hidden" name="redirect" value="/admin/orders.php?status=<?php echo $statusFilter; ?>">
+                                <input type="hidden" name="redirect" value="<?php echo tokenUrl('/admin/orders.php?status=' . $statusFilter); ?>">
                                 <button type="submit" class="btn btn-sm btn-success" title="Approve"><i class="bi bi-check-lg"></i> Approve</button>
                             </form>
-                            <form method="POST" action="/api/orders.php" style="display:inline">
+                            <form method="POST" action="<?php echo tokenUrl('/api/orders.php'); ?>" style="display:inline">
+                                <?php echo tokenInput(); ?>
                                 <input type="hidden" name="action" value="reject">
                                 <input type="hidden" name="order_id" value="<?php echo $order['order_id']; ?>">
-                                <input type="hidden" name="redirect" value="/admin/orders.php?status=<?php echo $statusFilter; ?>">
+                                <input type="hidden" name="redirect" value="<?php echo tokenUrl('/admin/orders.php?status=' . $statusFilter); ?>">
                                 <button type="submit" class="btn btn-sm btn-danger" title="Reject"><i class="bi bi-x-lg"></i></button>
                             </form>
                             <?php elseif ($order['status'] === 'Dispatched'): ?>

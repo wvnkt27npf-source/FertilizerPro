@@ -2,13 +2,14 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('employee');
+$session = getSession();
 
 $orders = readCSV(ORDERS_CSV);
-$myOrders = array_filter($orders, fn($o) => $o['employee_id'] == $_SESSION['user_id']);
+$myOrders = array_filter($orders, fn($o) => $o['employee_id'] == $session['user_id']);
 $locations = readCSV(LOCATIONS_CSV);
 $myLocation = null;
 foreach ($locations as $loc) {
-    if ($loc['employee_id'] == $_SESSION['user_id']) {
+    if ($loc['employee_id'] == $session['user_id']) {
         $myLocation = $loc;
         break;
     }
@@ -26,7 +27,7 @@ include __DIR__ . '/../includes/header.php';
 <div class="row mb-4">
     <div class="col-12">
         <h4 class="fw-bold"><i class="bi bi-speedometer2"></i> Employee Dashboard</h4>
-        <p class="text-muted">Welcome, <?php echo htmlspecialchars($_SESSION['name']); ?></p>
+        <p class="text-muted">Welcome, <?php echo htmlspecialchars($session['name']); ?></p>
     </div>
 </div>
 
@@ -77,7 +78,7 @@ include __DIR__ . '/../includes/header.php';
             </div>
         </div>
         <div class="mt-3">
-            <a href="/employee/new_order.php" class="btn btn-success btn-lg w-100">
+            <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="btn btn-success btn-lg w-100">
                 <i class="bi bi-plus-circle"></i> Place New Order
             </a>
         </div>
@@ -87,7 +88,7 @@ include __DIR__ . '/../includes/header.php';
 <div class="card">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h5 class="mb-0"><i class="bi bi-list-check"></i> Recent Orders</h5>
-        <a href="/employee/my_orders.php" class="btn btn-sm btn-outline-success">View All</a>
+        <a href="<?php echo tokenUrl('/employee/my_orders.php'); ?>" class="btn btn-sm btn-outline-success">View All</a>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -127,6 +128,74 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <?php
-$extraScripts = '<script src="/assets/js/location.js"></script>';
+$token = getToken();
+$extraScripts = <<<SCRIPT
+<script>
+const AUTH_TOKEN = '{$token}';
+let trackingInterval = null;
+let isDutyOn = document.getElementById('dutyBtn').classList.contains('duty-on');
+
+if (isDutyOn) { startTracking(); }
+
+function toggleDuty() {
+    if (isDutyOn) { stopDuty(); } else { startDuty(); }
+}
+
+function startDuty() {
+    if (!navigator.geolocation) { alert('Geolocation is not supported.'); return; }
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        sendDutyToggle('on', pos.coords.latitude, pos.coords.longitude);
+        isDutyOn = true;
+        updateDutyUI(true);
+        startTracking();
+    }, function(err) { alert('Please allow location access. Error: ' + err.message); }, { enableHighAccuracy: true });
+}
+
+function stopDuty() {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        sendDutyToggle('off', pos.coords.latitude, pos.coords.longitude);
+    }, function() { sendDutyToggle('off', '', ''); });
+    isDutyOn = false;
+    updateDutyUI(false);
+    stopTracking();
+}
+
+function startTracking() { sendLocation(); trackingInterval = setInterval(sendLocation, 120000); }
+function stopTracking() { if (trackingInterval) { clearInterval(trackingInterval); trackingInterval = null; } }
+
+function sendLocation() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        fetch('/api/locations.php?token=' + AUTH_TOKEN, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ action: 'update_location', latitude: pos.coords.latitude, longitude: pos.coords.longitude })
+        }).then(r => r.json()).then(d => console.log('Location updated')).catch(e => console.error('Location error:', e));
+    }, function(e) { console.error('Geo error:', e.message); }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function sendDutyToggle(status, lat, lng) {
+    fetch('/api/locations.php?token=' + AUTH_TOKEN, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action: 'toggle_duty', status: status, latitude: lat, longitude: lng })
+    }).then(r => r.json()).then(d => console.log('Duty updated')).catch(e => console.error('Duty error:', e));
+}
+
+function updateDutyUI(isOn) {
+    const btn = document.getElementById('dutyBtn');
+    const icon = document.getElementById('dutyIcon');
+    const text = document.getElementById('dutyText');
+    const status = document.getElementById('locationStatus');
+    if (isOn) {
+        btn.classList.remove('duty-off'); btn.classList.add('duty-on');
+        icon.className = 'bi bi-stop-circle'; text.textContent = 'Stop Duty';
+        status.innerHTML = '<small class="text-success"><i class="bi bi-geo-alt-fill"></i> Location tracking active</small>';
+    } else {
+        btn.classList.remove('duty-on'); btn.classList.add('duty-off');
+        icon.className = 'bi bi-play-circle'; text.textContent = 'Start Duty';
+        status.innerHTML = '<small class="text-muted"><i class="bi bi-geo-alt"></i> Location tracking off</small>';
+    }
+}
+</script>
+SCRIPT;
 include __DIR__ . '/../includes/footer.php';
 ?>

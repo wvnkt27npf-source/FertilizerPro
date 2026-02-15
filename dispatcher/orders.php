@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('dispatcher');
+$session = getSession();
 
 $success = '';
 $error = '';
@@ -57,22 +58,14 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <div class="row mb-4">
-    <div class="col-12">
-        <h4 class="fw-bold"><i class="bi bi-truck"></i> Order Dispatch</h4>
-    </div>
+    <div class="col-12"><h4 class="fw-bold"><i class="bi bi-truck"></i> Order Dispatch</h4></div>
 </div>
 
 <?php if ($success): ?>
-<div class="alert alert-success alert-dismissible fade show">
-    <i class="bi bi-check-circle"></i> <?php echo $success; ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
+<div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle"></i> <?php echo $success; ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 <?php endif; ?>
 <?php if ($error): ?>
-<div class="alert alert-danger alert-dismissible fade show">
-    <i class="bi bi-exclamation-triangle"></i> <?php echo $error; ?>
-    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-</div>
+<div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle"></i> <?php echo $error; ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 <?php endif; ?>
 
 <?php if ($dispatchOrder): ?>
@@ -95,6 +88,7 @@ include __DIR__ . '/../includes/header.php';
                 </div>
                 <hr>
                 <form method="POST">
+                    <?php echo tokenInput(); ?>
                     <input type="hidden" name="dispatch_order" value="1">
                     <input type="hidden" name="order_id" value="<?php echo $dispatchOrder['order_id']; ?>">
                     <div class="row g-3">
@@ -104,7 +98,7 @@ include __DIR__ . '/../includes/header.php';
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Driver Mobile *</label>
-                            <input type="tel" class="form-control" name="driver_mobile" placeholder="10-digit mobile number">
+                            <input type="tel" class="form-control" name="driver_mobile" placeholder="10-digit mobile">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Vehicle Number *</label>
@@ -115,10 +109,8 @@ include __DIR__ . '/../includes/header.php';
                             <input type="text" class="form-control" name="route" required placeholder="e.g., Vashi -> Bhilwara -> Jaipur">
                         </div>
                         <div class="col-12 text-center mt-3">
-                            <button type="submit" class="btn btn-success btn-lg px-5">
-                                <i class="bi bi-send"></i> Confirm Dispatch
-                            </button>
-                            <a href="/dispatcher/orders.php" class="btn btn-outline-secondary btn-lg ms-2">Cancel</a>
+                            <button type="submit" class="btn btn-success btn-lg px-5"><i class="bi bi-send"></i> Confirm Dispatch</button>
+                            <a href="<?php echo tokenUrl('/dispatcher/orders.php'); ?>" class="btn btn-outline-secondary btn-lg ms-2">Cancel</a>
                         </div>
                     </div>
                 </form>
@@ -130,9 +122,9 @@ include __DIR__ . '/../includes/header.php';
 
 <div class="mb-3">
     <div class="btn-group" role="group">
-        <a href="?status=all" class="btn btn-<?php echo $statusFilter === 'all' ? 'success' : 'outline-success'; ?>">All</a>
-        <a href="?status=Approved" class="btn btn-<?php echo $statusFilter === 'Approved' ? 'success' : 'outline-success'; ?>">Ready to Dispatch</a>
-        <a href="?status=Dispatched" class="btn btn-<?php echo $statusFilter === 'Dispatched' ? 'primary' : 'outline-primary'; ?>">Dispatched</a>
+        <a href="<?php echo tokenUrl('/dispatcher/orders.php?status=all'); ?>" class="btn btn-<?php echo $statusFilter === 'all' ? 'success' : 'outline-success'; ?>">All</a>
+        <a href="<?php echo tokenUrl('/dispatcher/orders.php?status=Approved'); ?>" class="btn btn-<?php echo $statusFilter === 'Approved' ? 'success' : 'outline-success'; ?>">Ready to Dispatch</a>
+        <a href="<?php echo tokenUrl('/dispatcher/orders.php?status=Dispatched'); ?>" class="btn btn-<?php echo $statusFilter === 'Dispatched' ? 'primary' : 'outline-primary'; ?>">Dispatched</a>
     </div>
 </div>
 
@@ -140,9 +132,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
-                <thead>
-                    <tr><th>ID</th><th>Employee</th><th>Dealer</th><th>Fertilizer</th><th>Qty</th><th>Status</th><th>Action</th></tr>
-                </thead>
+                <thead><tr><th>ID</th><th>Employee</th><th>Dealer</th><th>Fertilizer</th><th>Qty</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
                     <?php foreach ($filteredOrders as $order): ?>
                     <tr>
@@ -154,13 +144,10 @@ include __DIR__ . '/../includes/header.php';
                         <td><span class="status-badge status-<?php echo strtolower($order['status']); ?>"><?php echo $order['status']; ?></span></td>
                         <td>
                             <?php if ($order['status'] === 'Approved'): ?>
-                            <a href="?dispatch=<?php echo $order['order_id']; ?>" class="btn btn-sm btn-success"><i class="bi bi-truck"></i> Dispatch</a>
+                            <a href="<?php echo tokenUrl('/dispatcher/orders.php?dispatch=' . $order['order_id']); ?>" class="btn btn-sm btn-success"><i class="bi bi-truck"></i> Dispatch</a>
                             <?php elseif ($order['status'] === 'Dispatched'): ?>
-                            <small class="text-muted">
-                                <?php echo htmlspecialchars($order['driver_name']); ?> | <?php echo htmlspecialchars($order['vehicle_no']); ?>
-                            </small>
-                            <?php else: ?>
-                            -
+                            <small class="text-muted"><?php echo htmlspecialchars($order['driver_name']); ?> | <?php echo htmlspecialchars($order['vehicle_no']); ?></small>
+                            <?php else: ?> -
                             <?php endif; ?>
                         </td>
                     </tr>

@@ -2,9 +2,10 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 requireRole('employee');
+$session = getSession();
 
 $orders = readCSV(ORDERS_CSV);
-$myOrders = array_filter($orders, fn($o) => $o['employee_id'] == $_SESSION['user_id']);
+$myOrders = array_filter($orders, fn($o) => $o['employee_id'] == $session['user_id']);
 $myOrders = array_reverse(array_values($myOrders));
 
 $pageTitle = 'My Orders';
@@ -14,7 +15,7 @@ include __DIR__ . '/../includes/header.php';
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <h4 class="fw-bold mb-0"><i class="bi bi-list-check"></i> My Orders</h4>
-        <a href="/employee/new_order.php" class="btn btn-success"><i class="bi bi-plus-circle"></i> New Order</a>
+        <a href="<?php echo tokenUrl('/employee/new_order.php'); ?>" class="btn btn-success"><i class="bi bi-plus-circle"></i> New Order</a>
     </div>
 </div>
 

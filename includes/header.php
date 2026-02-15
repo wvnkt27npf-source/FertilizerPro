@@ -9,10 +9,10 @@
     <link href="/assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-<?php if (isLoggedIn()): ?>
+<?php $session = getSession(); if ($session): $t = getToken(); ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-success">
     <div class="container-fluid">
-        <a class="navbar-brand fw-bold" href="/<?php echo $_SESSION['role']; ?>/dashboard.php">
+        <a class="navbar-brand fw-bold" href="<?php echo tokenUrl('/' . $session['role'] . '/dashboard.php'); ?>">
             <i class="bi bi-flower1"></i> FertilizerPro
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -20,31 +20,31 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
-                <?php if ($_SESSION['role'] === 'admin'): ?>
-                <li class="nav-item"><a class="nav-link" href="/admin/dashboard.php"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="/admin/orders.php"><i class="bi bi-cart-check"></i> Orders</a></li>
-                <li class="nav-item"><a class="nav-link" href="/admin/tracking.php"><i class="bi bi-geo-alt"></i> Live Tracking</a></li>
-                <li class="nav-item"><a class="nav-link" href="/admin/inquiries.php"><i class="bi bi-envelope"></i> Inquiries</a></li>
-                <li class="nav-item"><a class="nav-link" href="/admin/inventory.php"><i class="bi bi-box-seam"></i> Inventory</a></li>
-                <?php elseif ($_SESSION['role'] === 'employee'): ?>
-                <li class="nav-item"><a class="nav-link" href="/employee/dashboard.php"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="/employee/new_order.php"><i class="bi bi-plus-circle"></i> New Order</a></li>
-                <li class="nav-item"><a class="nav-link" href="/employee/my_orders.php"><i class="bi bi-list-check"></i> My Orders</a></li>
-                <?php elseif ($_SESSION['role'] === 'dispatcher'): ?>
-                <li class="nav-item"><a class="nav-link" href="/dispatcher/dashboard.php"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link" href="/dispatcher/orders.php"><i class="bi bi-truck"></i> Orders</a></li>
+                <?php if ($session['role'] === 'admin'): ?>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/orders.php'); ?>"><i class="bi bi-cart-check"></i> Orders</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/tracking.php'); ?>"><i class="bi bi-geo-alt"></i> Live Tracking</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/inquiries.php'); ?>"><i class="bi bi-envelope"></i> Inquiries</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/admin/inventory.php'); ?>"><i class="bi bi-box-seam"></i> Inventory</a></li>
+                <?php elseif ($session['role'] === 'employee'): ?>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/new_order.php'); ?>"><i class="bi bi-plus-circle"></i> New Order</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/employee/my_orders.php'); ?>"><i class="bi bi-list-check"></i> My Orders</a></li>
+                <?php elseif ($session['role'] === 'dispatcher'): ?>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/dispatcher/dashboard.php'); ?>"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?php echo tokenUrl('/dispatcher/orders.php'); ?>"><i class="bi bi-truck"></i> Orders</a></li>
                 <?php endif; ?>
             </ul>
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <span class="nav-link text-light"><i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($_SESSION['name']); ?> (<?php echo ucfirst($_SESSION['role']); ?>)</span>
+                    <span class="nav-link text-light"><i class="bi bi-person-circle"></i> <?php echo htmlspecialchars($session['name']); ?> (<?php echo ucfirst($session['role']); ?>)</span>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="/logout.php"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                    <a class="nav-link" href="<?php echo tokenUrl('/logout.php'); ?>"><i class="bi bi-box-arrow-right"></i> Logout</a>
                 </li>
             </ul>
         </div>
     </div>
 </nav>
 <?php endif; ?>
-<div class="<?php echo isLoggedIn() ? 'container-fluid mt-3' : ''; ?>">
+<div class="<?php echo $session ? 'container-fluid mt-3' : ''; ?>">

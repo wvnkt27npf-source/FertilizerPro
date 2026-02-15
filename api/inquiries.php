@@ -2,10 +2,13 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/csv_handler.php';
 
-if (!isLoggedIn() || $_SESSION['role'] !== 'admin') {
+$session = getSession();
+if (!$session || $session['role'] !== 'admin') {
     header('Location: /login.php');
     exit;
 }
+
+$token = getToken();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -18,5 +21,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-header('Location: /admin/inquiries.php');
+header('Location: /admin/inquiries.php?token=' . urlencode($token));
 exit;
