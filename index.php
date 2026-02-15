@@ -76,7 +76,7 @@ $inventory = readCSV(INVENTORY_CSV);
         <div class="container position-relative" style="z-index:2;">
             <div class="row justify-content-center">
                 <div class="col-lg-8">
-                    <span class="badge bg-white bg-opacity-15 text-white px-3 py-2 mb-3 fw-normal" style="border-radius:100px; font-size:0.85rem; border:1px solid rgba(255,255,255,0.2);">
+                    <span class="badge px-3 py-2 mb-3 fw-normal" style="border-radius:100px; font-size:0.85rem; background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.25);">
                         <i class="bi bi-stars"></i> Trusted by 500+ Dealers Across India
                     </span>
                     <h1>Premium Fertilizer<br>Solutions</h1>

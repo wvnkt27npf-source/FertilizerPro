@@ -712,6 +712,37 @@ body {
     padding: 8px 16px !important;
 }
 
+.public-navbar .navbar-collapse {
+    background: rgba(6, 78, 59, 0.95);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 12px;
+}
+
+@media (min-width: 992px) {
+    .public-navbar .navbar-collapse {
+        background: transparent;
+        backdrop-filter: none;
+        padding: 0;
+        margin-top: 0;
+        border-radius: 0;
+    }
+}
+
+.public-navbar .navbar-collapse .nav-link.btn {
+    display: inline-block;
+    width: auto;
+    text-align: center;
+    margin-top: 8px;
+}
+
+@media (min-width: 992px) {
+    .public-navbar .navbar-collapse .nav-link.btn {
+        margin-top: 0;
+    }
+}
+
 .login-container {
     max-width: 420px;
     margin: 0 auto;
@@ -918,7 +949,7 @@ body {
     }
 
     .hero-section {
-        padding: 80px 0 60px;
+        padding: 100px 0 60px;
     }
 
     .hero-section h1 {
@@ -947,7 +978,8 @@ body {
 
 @media (max-width: 575.98px) {
     .hero-section h1 { font-size: 1.75rem; }
-    .hero-section { padding: 70px 0 50px; }
+    .hero-section { padding: 90px 0 50px; }
+    .hero-section .lead { font-size: 0.95rem; }
     .hero-section .btn { padding: 12px 20px; font-size: 0.9rem; }
     .public-section { padding: 48px 0; }
     .section-title { font-size: 1.5rem; }
